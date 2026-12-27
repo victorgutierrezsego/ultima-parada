@@ -56,7 +56,7 @@ const Cabina = (() => {
   });
   function aimMirror(m, bus) {
     const fx = Math.sin(bus.h), fz = Math.cos(bus.h), z = bus.spec.len / 2, x = m.left * 1.62;
-    m.cam.position.set(bus.x + fx * z + fz * x, 2.35, bus.z + fz * z - fx * x); m.cam.rotation.set(-.13, bus.h - m.left * .15, 0, 'YXZ');
+    m.cam.position.set(bus.x + fx * z + fz * x, bus.gy + 2.35 + Math.sin(bus.up) * z + Math.sin(bus.side) * x, bus.z + fz * z - fx * x); m.cam.rotation.set(-.13 - bus.up, bus.h - m.left * .15, bus.side, 'YXZ');
   }
   function placeMirrors(W, H, cx, fov) {   // en el hueco libre de la pantalla, sin tapar mandos
     const f = H / 2 / Math.tan(fov * Math.PI / 360), at = (px, z) => (px - cx * W) / f * z, lim = (v, a, b) => Math.max(a, Math.min(b, v));

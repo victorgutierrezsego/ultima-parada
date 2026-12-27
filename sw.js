@@ -1,6 +1,6 @@
 /* Guarda el juego para jugar sin conexión. Con conexión pide siempre la última versión */
-const CACHE = 'ultima-parada-1';
-const FILES = ['./', 'index.html', 'style.css', 'three.min.js', 'calles.js', 'cabina.js', 'game.js', 'manifest.webmanifest', 'icono-180.png', 'icono-512.png'];
+const CACHE = 'ultima-parada-2';
+const FILES = ['./', 'index.html', 'style.css', 'three.min.js', 'calles.js', 'cabina.js', 'paisaje.js', 'game.js', 'manifest.webmanifest', 'icono-180.png', 'icono-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ultima-parada-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

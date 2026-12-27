@@ -30,9 +30,10 @@ html{touch-action:manipulation}
     <div id="park" hidden><i id="parkDot"></i></div>
   </div>
   <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-  <canvas id="map" width="224" height="224" aria-label="Mapa"></canvas>
+  <canvas id="map" width="224" height="224" role="button" aria-label="Abrir el mapa"></canvas>
   <div id="stats"><span>Viajeros <b id="pax">0</b></span><span id="satBox">Confort <b id="sat">100</b></span><span><i id="cashLabel">Caja</i> <b id="cash">0 €</b></span></div>
   <div id="racha" hidden><b id="rachaN"></b><i><i id="rachaBar"></i></i></div>
+  <div id="zona" aria-hidden="true"></div>
   <div id="msg" role="status"></div>
   <div id="tip" hidden><span id="tipText"></span><button id="skip">Saltar guía</button></div>
   <div id="speed"><b id="kmh">0</b><span>km/h</span><em id="light"></em></div>
@@ -54,17 +55,20 @@ html{touch-action:manipulation}
     <div id="lines"></div>
     <div id="garage" hidden></div>
     <div id="goals" hidden></div>
-    <div id="free" hidden><p>Conduce a tu aire. Derrapa, roza coches y derriba conos para ganar dinero.</p><div id="hours"></div></div>
+    <div id="free" hidden><p>Conduce a tu aire. Derrapa, roza coches y derriba conos para ganar dinero. Toca el mapa para verlo entero y viajar a otra zona.</p><div id="hours"></div></div>
     <div class="opt"><span>Ayuda al volante</span><div id="assist"></div></div>
     <div id="viewOpts"></div>
   </div>
 </main>
+
+<section id="mapa" hidden aria-label="Mapa"><canvas id="mapaC"></canvas><p>Toca una zona para viajar a ella</p><button id="mapaX" aria-label="Cerrar el mapa">×</button><button id="mapaMas" aria-label="Acercar">+</button><button id="mapaMenos" aria-label="Alejar">−</button></section>
 
 <section id="dialog" hidden><div class="box"><h2 id="dTitle"></h2><div id="dBody"></div><div id="dBtns"></div></div></section>
 </div>
 <script src="three.min.js"></script>
 <script src="calles.js"></script>
 <script src="cabina.js"></script>
+<script src="paisaje.js"></script>
 <script src="game.js"></script>
 <div id="instalar" hidden><span>Para jugar a pantalla completa: pulsa <b>Compartir</b> en Safari y luego <b>Añadir a pantalla de inicio</b>.</span><button>Entendido</button></div>
 <script>
