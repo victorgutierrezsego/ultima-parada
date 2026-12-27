@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Última Parada</title>
+<meta name="description" content="Simulador de autobuses en 3D para iPhone, en español. Se conduce un autobús urbano por una ciudad costera de calles curvas en horizontal, en primera persona, con las manos girando un volante de varias vueltas, retrovisores que reflejan la calle y pedales progresivos táctiles, se recogen viajeros, se cumplen horarios y se respetan semáforos. Tiene tres líneas (día, atardecer y noche con lluvia) un modo de conducción libre con derrapes, choques y objetos que se derriban, retos con premio y una cochera con tres autobuses. Bus simulator, driving game.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-512.png">
+<meta name="apple-mobile-web-app-title" content="Última Parada">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&display=swap">
+<meta name="theme-color" content="#12303a">
+<link rel="stylesheet" href="style.css">
+<style>/* El juego ocupa toda la pantalla; solo los mandos respetan el recorte y las barras del móvil */
+:root{--t:env(safe-area-inset-top, 0px);--b:env(safe-area-inset-bottom, 0px);--l:max(14px,env(safe-area-inset-left, 0px));--r:max(14px,env(safe-area-inset-right, 0px))}
+/* Girado 90°: la izquierda del juego es la parte de arriba del móvil */
+.rot{--t:0px;--b:0px;--l:max(14px,env(safe-area-inset-top,0px));--r:max(14px,env(safe-area-inset-bottom,0px))}
+html{touch-action:manipulation}
+</style>
+</head><body><div id="app">
+<canvas id="view" aria-label="Vista del autobús"></canvas>
+
+<div id="hud" hidden>
+  <div id="card">
+    <b id="badge">1</b>
+    <div class="grow"><strong id="stopName"></strong><span><i id="stopDist"></i> · <i id="stopTime"></i></span></div>
+    <div id="turn"><svg viewBox="0 0 24 24"><path d="M6 21V11q0-4 4-4h8M14 2l5 5-5 5"/></svg><i id="turnDist"></i></div>
+    <div id="park" hidden><i id="parkDot"></i></div>
+  </div>
+  <button id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <canvas id="map" width="224" height="224" aria-label="Mapa"></canvas>
+  <div id="stats"><span>Viajeros <b id="pax">0</b></span><span id="satBox">Confort <b id="sat">100</b></span><span><i id="cashLabel">Caja</i> <b id="cash">0 €</b></span></div>
+  <div id="racha" hidden><b id="rachaN"></b><i><i id="rachaBar"></i></i></div>
+  <div id="msg" role="status"></div>
+  <div id="tip" hidden><span id="tipText"></span><button id="skip">Saltar guía</button></div>
+  <div id="speed"><b id="kmh">0</b><span>km/h</span><em id="light"></em></div>
+  <div id="wheel" aria-label="Volante"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#15242b" stroke-width="13"/><circle cx="50" cy="50" r="42" fill="none" stroke="#3d545e" stroke-width="8"/><path d="M12 47h76v9H60l-4 32H44l-4-32H12z" fill="#22363f"/><circle cx="50" cy="52" r="13" fill="#d92b34"/><rect x="46.500" y="3" width="7" height="11" fill="#ffd02e"/></svg></div>
+  <div id="tools">
+    <button id="gear" aria-label="Cambiar marcha">D</button>
+    <button id="cam" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
+    <button id="horn" aria-label="Claxon"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l8 5V5L7 10zM18 9q2 3 0 6"/></svg></button>
+    <button id="doors">Abrir puertas</button>
+    <button id="hand">Freno de mano</button>
+  </div>
+  <div id="pedals"><button id="brake"><span>Freno</span></button><button id="gas"><span>Gas</span></button></div>
+</div>
+
+<main id="menu">
+  <header><h1>Última Parada</h1><p>Lleva a tu gente a casa, a la hora y sin frenazos.</p><p>Tienes <b id="money"></b></p></header>
+  <div class="sheet">
+    <nav><button id="tabFree" class="on">Libre</button><button id="tabGarage">Cochera</button><button id="tabLines">Líneas</button><button id="tabGoals">Retos</button></nav>
+    <div id="lines"></div>
+    <div id="garage" hidden></div>
+    <div id="goals" hidden></div>
+    <div id="free" hidden><p>Conduce a tu aire. Derrapa, roza coches y derriba conos para ganar dinero.</p><div id="hours"></div></div>
+    <div class="opt"><span>Ayuda al volante</span><div id="assist"></div></div>
+    <div id="viewOpts"></div>
+  </div>
+</main>
+
+<section id="dialog" hidden><div class="box"><h2 id="dTitle"></h2><div id="dBody"></div><div id="dBtns"></div></div></section>
+</div>
+<script src="three.min.js"></script>
+<script src="calles.js"></script>
+<script src="cabina.js"></script>
+<script src="game.js"></script>
+<div id="instalar" hidden><span>Para jugar a pantalla completa: pulsa <b>Compartir</b> en Safari y luego <b>Añadir a pantalla de inicio</b>.</span><button>Entendido</button></div>
+<script>
+{ const app = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches, aviso = document.getElementById('instalar');
+  if (!app && /iPhone|iPad|iPod/.test(navigator.userAgent)) aviso.hidden = false;
+  aviso.querySelector('button').onclick = () => { aviso.hidden = true; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+</body></html>
