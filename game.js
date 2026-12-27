@@ -818,9 +818,11 @@ function collide() {
 }
 let shake = 0;
 /* Dirección que seguiría la ruta: base de la ayuda al volante */
-function laneAssist() {   // en modo libre sigue la curva por el carril más cercano; en los cruces decide el conductor
-  const q = locate(bus.x, bus.z, bus.h); if (!q || q.s < trimA(q.D) - 2 || q.s > q.D.len - trimB(q.D) - 3 || q.lat < .6 || q.lat > 7.5 || Math.abs(wrap(bus.h - q.h)) > .5) return 0;
-  const p = pose(q.D, q.s - bus.base / 2 + 4.6 + Math.abs(bus.v) * .3, q.lat < (CAR_LANE + BUS_LANE) / 2 ? CAR_LANE : BUS_LANE); return aim(p.x, p.z);
+function laneAssist() {   // en modo libre: road es el giro que pide la curva y fix el que además centra en el carril. En los cruces decide el conductor
+  const q = locate(bus.x, bus.z, bus.h); if (!q || q.s < trimA(q.D) - 2 || q.s > q.D.len - trimB(q.D) - 3 || q.lat < .6 || q.lat > 7.5 || Math.abs(wrap(bus.h - q.h)) > .5) return null;
+  const mid = (CAR_LANE + BUS_LANE) / 2; if (!run.lane || Math.abs(q.lat - mid) > .5) run.lane = q.lat < mid ? CAR_LANE : BUS_LANE;   // no salta de carril a carril al rodar entre los dos
+  const v = Math.abs(bus.v), far = 4.6 + v * .3 + Math.max(0, v - 12) * .45, p = pose(q.D, q.s - bus.base / 2 + far, run.lane), a = pose(q.D, q.s), b = pose(q.D, Math.min(q.D.len, q.s + far));
+  return { fix: aim(p.x, p.z), road: Math.atan(-wrap(b.h - a.h) / far * bus.base) };
 }
 function aim(x, z) {   // giro de ruedas que lleva el eje trasero hasta el punto
   const fx = Math.sin(bus.h), fz = Math.cos(bus.h), dx = x - bus.x + fx * bus.base / 2, dz = z - bus.z + fz * bus.base / 2;
@@ -840,7 +842,7 @@ function setView() {
   if (fp) Cabina.frame(camera, VW, VH, VW > VH ? clamp((180 + VW - 348) / 2 / VW, .36, .45) : .5, save.fov);
 }
 /* Giro máximo de las ruedas: a más velocidad, menos, para que el volante sea preciso sin pasarse de adherencia */
-const steerCap = () => { const v = Math.abs(bus.v); return Math.min(lerp(.8, .4, clamp(v / 15, 0, 1)), v > 4 ? Math.atan(bus.base * 9.5 / (v * v)) : 1); };
+const steerCap = () => { const v = Math.abs(bus.v); return Math.min(lerp(.8, .4, clamp(v / 15, 0, 1)), v > 4 ? Math.atan(bus.base * (run.grip || 7.6) * 1.06 / (v * v)) : 1); };
 const GEARS = [[5, 9.5, 14.5, 20, 27], [4, 7.5, 11, 14.8, 19]];   // velocidad máxima de cada marcha, libre y en línea
 function step(dt) {
   clock += dt;
@@ -862,7 +864,7 @@ function step(dt) {
   if (gas && !locked) acc += dir * spec.acc * (free ? 1.6 : 1) * Math.max(0, bus.thr - Math.pow(Math.abs(bus.v) / vmax, 2)) * (bus.shift > 0 ? .3 : 1);
   if (gas && locked && msgT <= 0 && run.t - (run.lockMsg || -9) > 3) { run.lockMsg = run.t; say('Cierra las puertas para arrancar', true); }
   bus.v += acc * dt;
-  const grip = (mood.night ? 5.4 : 7.6) * (spec.grip || 1) * (run.curb ? .8 : 1);
+  const grip = (mood.night ? 5.4 : 7.6) * (spec.grip || 1) * (run.curb ? .8 : 1); run.grip = grip;
   const drag = (acc ? .05 : .55) + run.brk * (mood.night ? 4.6 : free ? 6.4 : 5.2) + (hand ? 1.6 : 0) + (locked ? 4 : 0) + (run.curb ? 1 : 0);
   // Cuestas: frenan al subir y empujan al bajar. Parado y sin gas, el autobús no se va
   settle(); const pull = 6.4 * Math.sin(bus.up); if (Math.abs(bus.v) > .35 || acc) bus.v -= pull * dt; if (!acc && Math.abs(bus.v) < .35) bus.v = 0;
@@ -870,7 +872,12 @@ function step(dt) {
   // Dirección
   let want = input.steer * steerCap();
   const helping = save.assist && !run.rev && run.off < 9 && !hand && Math.abs(bus.vl) < .8;
-  if (helping) { const p = free ? laneAssist() : pursuit(), lim = save.assist === 2 ? .8 : free ? .32 : .17; want += clamp(p, -lim, lim) * (1 - Math.min(1, Math.abs(input.steer) * 2)); }
+  if (free) {   // la ayuda acompaña la curva, pero deja de corregir en cuanto se mueve el volante y vuelve poco a poco al soltarlo
+    const p = helping ? laneAssist() : null, s = Math.abs(input.steer), cap = steerCap(), lim = Math.min(save.assist === 2 ? .8 : .32, cap * .9), to = p ? clamp(1 - s / .045, 0, 1) : 0;
+    run.aid = clamp((run.aid || 0) + clamp(to - (run.aid || 0), -9 * dt, 1.3 * dt), 0, 1); run.road = lerp(run.road || 0, p ? clamp(p.road, -lim, lim) : 0, Math.min(1, dt * 7)); if (p) run.fix = clamp(p.fix, -lim, lim);
+    const soft = sp > 4 ? Math.atan(bus.base * 1.7 / (sp * sp)) : 1;   // vuelve al carril sin tirones
+    want += run.road * (1 - s) + clamp((run.fix || 0) - run.road, -soft, soft) * run.aid;
+  } else if (helping) { const lim = save.assist === 2 ? .8 : .17; want += clamp(pursuit(), -lim, lim) * (1 - Math.min(1, Math.abs(input.steer) * 2)); }
   bus.steer += clamp(want - bus.steer, -1.9 * dt, 1.9 * dt);
   /* Neumáticos: el eje delantero no puede pedir más giro del que da la adherencia (subviraje) y el trasero
      resbala de lado, sobre todo con el freno de mano. vl es la velocidad lateral del eje trasero, a la derecha */
@@ -1082,7 +1089,7 @@ $('mapaC').addEventListener('pointercancel', e => big.fingers.delete(e.pointerId
 $('mapaC').addEventListener('wheel', e => { e.preventDefault(); zoomBig(Math.exp(-e.deltaY * .002), ...mapPoint(e)); }, { passive: false });
 $('mapaX').onclick = closeMap; $('mapaMas').onclick = () => zoomBig(1.5); $('mapaMenos').onclick = () => zoomBig(1 / 1.5);
 function travel(D, s) {
-  const p = pose(D, trimA(D) + s, BUS_LANE); Object.assign(bus, { x: p.x, z: p.z, h: p.h, v: 0, steer: 0, ...STILL, climb: 0 }); run.rev = false; run.node = run.D = null; run.drift = 0; run.zone = ''; wang = shown = 0; input.wheel = 0; camInit = false; settle();
+  const p = pose(D, trimA(D) + s, BUS_LANE); Object.assign(bus, { x: p.x, z: p.z, h: p.h, v: 0, steer: 0, ...STILL, climb: 0 }); run.rev = false; run.node = run.D = null; run.lane = run.aid = run.road = run.fix = run.drift = 0; run.zone = ''; wang = shown = 0; input.wheel = 0; camInit = false; settle();
   spawnCars(); walkers.forEach(w => putWalker(w, 0)); gather(); hideFar();
 }
 function lineHud() {
@@ -1128,8 +1135,8 @@ function moveCam(dt) {
     if (camera.view && run.cam !== 1) camera.clearViewOffset();
     if (run.cam !== 1) fov += save.fov - 60;
     const fresh = !camInit; if (!camInit) { camH = bus.h; camInit = true; headLook = 0; }
-    // La cabeza se gira hacia donde apunta el volante, hasta 30°
-    headLook = lerp(headLook, save.look ? clamp(shown / LOCK, -1, 1) * .52 : 0, Math.min(1, dt * 5));
+    // La cabeza se gira hacia donde apunta el volante, hasta 30°. Deprisa, bastante menos
+    headLook = lerp(headLook, save.look ? clamp(shown / LOCK, -1, 1) * .52 * (1 - .65 * clamp((Math.abs(bus.v) - 9) / 13, 0, 1)) : 0, Math.min(1, dt * 5));
     let dh = bus.h - camH; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); camH += dh * Math.min(1, dt * 3.4);
     const j = calm ? 0 : shake * .25, jy = (Math.random() - .5) * j;
     const v = Math.abs(bus.v), hum = calm ? 0 : Math.sin(clock * 31) * Math.sin(clock * 17.3) * (v * .0005 + (run.curb ? Math.min(.02, v * .004) : 0)), rush = calm ? 0 : clamp((v - 9) / 16, 0, 1) * 9;   // sensación de velocidad
