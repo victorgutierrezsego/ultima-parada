@@ -13,26 +13,39 @@ const BUS_LANE = 5.5, CAR_LANE = 2.1;
 const FARE = 1.5;
 
 const LINES = [
-  { n: 1, name: 'Centro – Playa', color: '#d92b34', mood: 'dia', info: '5 paradas, de día',
+  { n: 1, name: 'Centro – Playa', color: '#d92b34', mood: 'dia', info: 'del centro al mar',
     path: 'BEKLJIH', stops: [1,2,3,4,5],
     names: ['Mercado', 'Plaza del Reloj', 'Teatro', 'Paseo Marítimo', 'Playa del Faro'] },
-  { n: 2, name: 'Ensanche', color: '#1c7f56', mood: 'tarde', info: '7 paradas, al atardecer',
+  { n: 2, name: 'Ensanche', color: '#1c7f56', mood: 'tarde', info: 'vuelta por los barrios',
     path: 'GFEDHKEBC', stops: [1,2,3,4,5,6,7],
     names: ['Jardines', 'Biblioteca', 'Molino', 'Instituto', 'Hospital', 'Avenida Mayor', 'Estación Norte'] },
-  { n: 3, name: 'Búho nocturno', color: '#34408f', mood: 'noche', info: '9 paradas, noche con lluvia',
+  { n: 3, name: 'Búho nocturno', color: '#34408f', mood: 'noche', info: 'de noche y con lluvia',
     path: 'HDBCFLKEFGJ', stops: [1,2,3,4,5,6,7,8,9],
     names: ['Universidad', 'Estación Norte', 'Cines', 'Catedral', 'Plaza del Reloj', 'Hospital', 'Museo', 'Avenida del Este', 'Puerto'] },
+  // A partir de aquí, por el mapa grande. rural: fuera de la ciudad, con límite de 90 y horarios más ágiles
+  { n: 4, name: 'Rascacielos', color: '#6a5acd', mood: 'dia', info: 'por el Distrito Financiero', path: ['G', 'T4', 'T5', 'T2', 'T3', 'T6', 'T9', 'T8', 'T7', 'J'], stops: [0, 1, 2, 4, 6, 7, 8], names: ['Bulevar Central', 'Las Torres', 'Congresos', 'Ronda Este', 'La Bolsa', 'Banco Central', 'Puerto Viejo'] },
+  { n: 5, name: 'Muelles – Isla de la Feria', color: '#0f8fb0', mood: 'tarde', info: 'cruza los dos puentes', path: ['T4', 'T7', 'P2', 'S3', 'S2', 'S1', 'I'], stops: [0, 1, 3, 4, 5], names: ['Rascacielos', 'Muelles', 'La Feria', 'Paseo de las Palmeras', 'Paseo Marítimo'] },
+  { n: 6, name: 'Subida al Mirador', color: '#b8553c', mood: 'tarde', info: 'cuestas hasta el observatorio', path: ['E', 'B', 'M1', 'M2', 'M4', 'M6', 'M3', 'M1', 'B'], stops: [0, 1, 2, 3, 4, 5, 6, 7], names: ['Molino', 'Subida al Mirador', 'Las Villas', 'Observatorio', 'Cuesta de las Villas', 'Torre de la Radio', 'Vista Alegre', 'Estación Norte'] },
+  { n: 7, name: 'Pueblos del Oeste', color: '#a9752b', rural: true, mood: 'dia', info: 'entre granjas, hasta el aeródromo', path: ['D', 'W1', 'W3', 'W4', 'W2', 'H'], stops: [0, 1, 2, 3, 4], names: ['Cruce del Oeste', 'Granja Vieja', 'Tierra Seca', 'Aeródromo', 'Universidad'] },
+  { n: 8, name: 'Cañón y molinos', color: '#c2572b', rural: true, mood: 'tarde', info: 'pista de tierra entre rocas', path: ['W2', 'W1', 'W3', 'W5', 'W6', 'W1', 'D'], stops: [0, 1, 2, 3, 4, 5], names: ['El Pozo', 'Granja Vieja', 'Los Molinos', 'Mirador del Cañón', 'Las Rocas', 'Puerta del Oeste'] },
+  { n: 9, name: 'Embalse y observatorio', color: '#2f7f6b', rural: true, mood: 'dia', info: 'del lago a la cima', path: ['T1', 'M3', 'M4', 'M2', 'M5', 'M6'], stops: [0, 1, 2, 3, 4], names: ['Embalse', 'Observatorio', 'Las Villas', 'Pinar Alto', 'Torre de la Radio'] },
+  { n: 10, name: 'Puerto de la Sierra', color: '#4c6b3c', rural: true, mood: 'dia', info: 'la montaña de lado a lado', path: ['T3', 'M6', 'M5', 'W6', 'W1', 'D'], stops: [0, 1, 2, 3, 4], names: ['Autovía de la Sierra', 'Balcón Norte', 'Puerto de la Sierra', 'Las Rocas', 'Puerta del Oeste'] },
+  { n: 11, name: 'La Gran Vuelta', color: '#23323a', rural: true, mood: 'dia', info: 'todo el mapa en un solo viaje', path: ['C', 'T1', 'T2', 'T3', 'M6', 'M5', 'W6', 'W5', 'W4', 'W2', 'H', 'I', 'S1', 'S3', 'P2', 'T8', 'T5', 'T4', 'G'], stops: [0, 2, 3, 5, 6, 8, 10, 12, 14, 17], names: ['Avenida del Capital', 'Congresos', 'Autovía de la Sierra', 'Puerto de la Sierra', 'Mirador del Cañón', 'Aeródromo', 'Paseo Marítimo', 'La Feria', 'La Lonja', 'Bulevar Central'] },
 ];
 const FREE = { n: 'L', name: 'Conducción libre', color: '#1b78c2', free: true, mood: 'dia', names: ['Conducción libre'] };
 const HOURS = [['dia', 'De día', '#8fd0e6'], ['tarde', 'Al atardecer', '#ffc39a'], ['noche', 'Noche con lluvia', '#2b3a5c']];
 const STREETS = ['Ronda del Litoral', 'Avenida Mayor', 'Calle del Molino', 'Paseo del Teatro', 'Gran Vía del Puerto'];
 const TRAFFIC = [['nada', 0], ['poco', 12], ['normal', 28]];
 const BUSES = [
-  { id: 'urbano', name: 'Urbano 11', info: '40 plazas, equilibrado', grip: 1, lean: 1, len: 11, h: 3, cap: 40, acc: 2.3, price: 0 },
-  { id: 'mini', name: 'Microbús', info: '26 plazas, rápido y ágil en las curvas', grip: 1.14, lean: .8, len: 8, h: 2.8, cap: 26, acc: 3, price: 120 },
-  { id: 'doble', name: 'Dos pisos', info: '75 plazas, pesado, se inclina mucho', grip: .86, lean: 1.6, len: 10.6, h: 4.3, cap: 75, acc: 2, price: 300, deck: true },
+  { id: 'urbano', name: 'Urbano 11', info: '40 plazas, equilibrado', grip: 1, lean: 1, len: 11, h: 3, cap: 40, acc: 2.3, price: 0, rake: .18, num: '114' },
+  { id: 'mini', name: 'Microbús', info: '26 plazas, rápido y ágil en las curvas', grip: 1.14, lean: .8, len: 8, h: 2.8, cap: 26, acc: 3, price: 120, rake: .4, style: 'diagonal', num: '27', seat: '#d9702b', seat2: '#a9531c' },
+  { id: 'doble', name: 'Dos pisos', info: '75 plazas, pesado, se inclina mucho', grip: .86, lean: 1.6, len: 10.6, h: 4.3, cap: 75, acc: 2, price: 300, deck: true, style: 'recto', num: '305', seat: '#8f2f3a', seat2: '#6f222c' },
+  { id: 'rural', name: 'Rural clásico', info: '32 plazas, de morro, se agarra a la tierra', grip: 1.02, lean: 1.25, len: 9.6, h: 2.95, cap: 32, acc: 2.4, price: 200, nose: 1.75, base: 6.7, wr: .56, sill: 1.6, rake: .1, dirt: true, style: 'recto', num: '58', seat: '#8a5a34', seat2: '#6b4427' },
+  { id: 'autocar', name: 'Gran Turismo', info: '55 plazas, el más rápido: 110 km/h', grip: 1.04, lean: 1.1, len: 12, h: 3.5, cap: 55, acc: 2.5, top: 31, price: 380, sill: 1.85, rake: .62, solid: 1.3, wr: .52, style: 'diagonal', num: '820', seat: '#3b3f6b', seat2: '#2b2e52' },
+  { id: 'electrico', name: 'Eléctrico', info: '70 plazas, silencioso, sale disparado', grip: 1.08, lean: .75, len: 12, h: 3.05, cap: 70, acc: 3.4, price: 450, rake: .42, quiet: true, style: 'diagonal', num: '901', seat: '#2f8f7a', seat2: '#226b5b' },
+  { id: 'articulado', name: 'Articulado 18', info: '120 plazas, dos cuerpos con fuelle', grip: .95, lean: 1.1, len: 10.4, h: 3, cap: 120, acc: 2.1, price: 600, tail: 7.1, axle: 4.7, rake: .2, num: '718' },
 ];
-const PAINTS = ['#d92b34', '#1b78c2', '#f2a51d', '#1c8a5c', '#f3f1ea'];
+const PAINTS = ['#d92b34', '#1b78c2', '#f2a51d', '#1c8a5c', '#f3f1ea', '#17909c', '#e2622b', '#2b3036'];
 const MOODS = {
   dia:   { top: '#3f9fd8', low: '#cdeaf0', sun: '#fff3d6', si: 2.9, hemi: 1.7, ground: '#b9ab94', dir: [-45, 70, -35], fog: [120, 560] },
   tarde: { top: '#5a6fb0', low: '#ffc39a', sun: '#ffb070', si: 2.8, hemi: 1.35, ground: '#a0807c', dir: [-70, 34, 30], fog: [100, 480] },
@@ -41,7 +54,7 @@ const MOODS = {
 
 /* ---------- Partida guardada ---------- */
 const KEY = 'ultima-parada-v1';
-const save = { money: 0, owned: ['urbano'], bus: 'urbano', paint: 0, stars: [0, 0, 0], assist: 1, mute: false, cam: 1, fov: 60, look: true, guide: false, st: {}, tier: {}, traf: 2, hour: 'dia', zones: ['centro'] };
+const save = { money: 0, owned: ['urbano'], bus: 'urbano', paint: 0, stars: [0, 0, 0], assist: 1, mute: false, cam: 1, fov: 60, look: true, guide: false, st: {}, tier: {}, traf: 2, hour: 'dia', people: false, best: {}, zones: ['centro'] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* sin almacenamiento */ }
 save.fov = clamp(Math.round(+save.fov / 5) * 5 || 60, 45, 90);
 FREE.mood = MOODS[save.hour] ? save.hour : 'dia'; if (!TRAFFIC[save.traf]) save.traf = 2;
@@ -92,9 +105,9 @@ function hiss(dur, vol = .2, cut = 2500) {
 function hush() { if (ac) for (const g of [engGain, road, tyre, wet]) g.gain.setTargetAtTime(0, ac.currentTime, .06); }
 function thud(p) { hiss(.35, clamp(p, .15, 1), 170); tone(70, .3, clamp(p * .5, .1, .45), 'triangle'); if (p > .5) hiss(.5, .3 * p, 2600); }
 function driveSound(gas) {
-  if (!ac) return; const t = ac.currentTime, set = (g, v) => g.gain.setTargetAtTime(v, t, .07), v = Math.abs(bus.v), f = 26 + bus.rpm * 66;
+  if (!ac) return; const t = ac.currentTime, set = (g, v) => g.gain.setTargetAtTime(v, t, .07), v = Math.abs(bus.v), q = bus.spec.quiet ? .45 : 1, f = bus.spec.quiet ? 90 + v * 17 : 26 + bus.rpm * 66;
   engine.frequency.setTargetAtTime(f, t, .05); engine2.frequency.setTargetAtTime(f / 2, t, .05); engCut.frequency.setTargetAtTime(170 + bus.rpm * 330 + bus.thr * 360, t, .06);
-  set(engGain, .08 + bus.thr * .1); set(road, Math.min(.34, v * v * .0007) + (run.curb && v > 1 ? .22 : 0)); set(tyre, clamp((run.skid - .6) * .16, 0, mood.night ? .12 : .34)); set(wet, mood.night ? .035 : 0);
+  set(engGain, (.08 + bus.thr * .1) * q); set(road, Math.min(.34, v * v * .0007) + (run.curb && v > 1 ? .22 : 0)); set(tyre, clamp((run.skid - .6) * .16, 0, mood.night ? .12 : .34)); set(wet, mood.night ? .035 : 0);
 }
 const horn = () => { tone(311, .5, .16, 'square'); tone(392, .5, .16, 'square'); };
 
@@ -474,6 +487,7 @@ function moveCars(dt) {
     const path = ahead(c), block = (x, z, r) => { for (const [f, a, b] of path) if ((a - x) ** 2 + (b - z) ** 2 < r * r) { want = Math.min(want, Math.max(0, (f - 3.6) * 1.2)); return; } };
     if (c.free < 0) for (const o of cars) if (o !== c && Math.abs(o.x - c.x) < 15 && Math.abs(o.z - c.z) < 15 && Math.cos(o.h - c.h) > -.7) block(o.x, o.z, 1.7);
     if (Math.abs(bus.x - c.x) < 24 && Math.abs(bus.z - c.z) < 24) for (let k = -2; k <= 2; k++) block(bus.x + fx * k * L * .23, bus.z + fz * k * L * .23, 2.25);
+    if (bus.spec.tail && bus.ax != null && Math.abs(bus.ax - c.x) < 24 && Math.abs(bus.az - c.z) < 24) for (let z = 1; z < bus.spec.tail; z += 2.2) block(bus.hx - Math.sin(bus.tr) * z, bus.hz - Math.cos(bus.tr) * z, 2.25);
     if (!c.turn) {
       const rest = c.D.len - trimB(c.D) - 4.6 - 2.2 - c.s;   // hasta la línea de detención
       if (rest > -1) { const st = lightState(c.D); if (st === 'r' || (st === 'y' && rest > 5) || busHas(c.D)) want = Math.min(want, Math.max(0, (rest - .4) * .9)); }
@@ -504,44 +518,30 @@ const brakeMat = new THREE.MeshBasicMaterial({ color: '#7a1712' }), headMat = ne
 const glass = new THREE.MeshPhongMaterial({ color: '#1f3841', specular: '#9fc4d0', shininess: 80, emissive: '#000' });
 const mirrorMat = new THREE.MeshPhongMaterial({ color: '#a9c7d2', specular: '#fff', shininess: 90 });
 const spot = new THREE.SpotLight('#fff0cc', 110, 46, .62, .6, 1.5); busG.add(spot, spot.target);
-let wheels = [], doors = [], signTex, bodyMat = new THREE.MeshPhongMaterial({ shininess: 40, specular: '#555' });
+const Autobuses = crearAutobuses({ Merge, BALL, canvasTex });
+let wheels = [], doors = [], model = null, trailer = null, signTex, bodyMat = new THREE.MeshPhongMaterial({ shininess: 70, specular: '#777' });
+const lunas = new THREE.MeshPhongMaterial({ color: '#16282f', specular: '#cfe6ee', shininess: 110, transparent: true, opacity: .52, depthWrite: false, emissive: '#000' });
+const wipe = o => o.traverse(q => { if (q.geometry && q.geometry !== Autobuses.BOXG) q.geometry.dispose(); if (q.material && q.material.map) { q.material.map.dispose(); q.material.dispose(); } });
 function buildBus(spec, paint, sign) {
-  tilt.traverse(o => { if (o.geometry && o.geometry !== BOX) o.geometry.dispose(); }); tilt.clear(); if (signTex) signTex.dispose();
-  wheels.forEach(w => busG.remove(w.pivot)); wheels = []; doors = [];
-  bus.spec = spec; bodyMat.color.set(PAINTS[paint]);
-  const L = spec.len, H = spec.h, W = 2.5, white = new THREE.MeshPhongMaterial({ color: paint === 4 ? '#d92b34' : '#fbf8f0', shininess: 30 }), dark = new THREE.MeshLambertMaterial({ color: '#20292d' });
-  const box = (mat, x, y, z, w, h, d, parent = tilt) => { const m = new THREE.Mesh(BOX, mat); m.position.set(x, y, z); m.scale.set(w, h, d); m.castShadow = true; parent.add(m); return m; };
-  const b = .14, s = new THREE.Shape(), a = L / 2 - b, y0 = .42, y1 = .42 + H - .2, r = .34;
-  s.moveTo(-a, y0); s.lineTo(a, y0); s.lineTo(a, y1 - r); s.quadraticCurveTo(a, y1, a - r, y1); s.lineTo(-a + r, y1); s.quadraticCurveTo(-a, y1, -a, y1 - r); s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: W - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 5 }).translate(0, 0, -(W / 2 - b)).rotateY(-Math.PI / 2);
-  const body = new THREE.Mesh(g, bodyMat); body.castShadow = true; tilt.add(body);
-  box(dark, 0, .4, 0, W - .1, .3, L - .3);
-  for (const x of [-1, 1]) {
-    box(white, x * 1.245, .86, 0, .03, .2, L - .5);
-    for (const wy of spec.deck ? [1.95, 3.55] : [H * .69]) {
-      box(glass, x * 1.25, wy, -.1, .035, 1.05, L - .7);
-      const n = Math.round(L / 1.6); for (let k = 1; k < n; k++) box(bodyMat, x * 1.262, wy, -L / 2 + .25 + k * (L - .7) / n, .03, 1.05, .09);
-    }
-    box(dark, x * 1.5, H * .74, L / 2 + .12, .24, .55, .12); box(mirrorMat, x * 1.5, H * .74, L / 2 + .055, .2, .49, .02); box(dark, x * 1.36, H * .82, L / 2 - .02, .35, .06, .06);
-    box(headMat, x * .88, .78, L / 2 + .01, .46, .24, .06); box(blinkMat[x > 0 ? 0 : 1], x * 1.13, .78, L / 2 + .01, .14, .24, .07);
-    box(brakeMat, x * .98, 1.05, -L / 2 - .01, .3, .5, .05); box(blinkMat[x > 0 ? 0 : 1], x * .98, 1.45, -L / 2 - .01, .3, .2, .05);
-  }
-  box(glass, 0, 1.68, L / 2 + .005, 2.24, 1.25, .05); if (spec.deck) box(glass, 0, 3.5, L / 2 + .005, 2.24, 1, .05);
-  box(glass, 0, spec.deck ? 3.5 : 1.95, -L / 2 - .005, 1.9, .8, .05); box(dark, 0, .5, L / 2, 2.3, .22, .1); box(dark, 0, .62, -L / 2, 2.2, .3, .08);
-  box(dark, .35, 1.12, L / 2 + .05, 1, .05, .04).rotation.z = .25; box(dark, -.6, 1.12, L / 2 + .05, 1, .05, .04).rotation.z = .25;
-  if (!spec.deck) { box(white, 0, H + .36, -L * .16, 1.7, .32, 2.8); box(dark, 0, H + .4, -L * .16, 1.4, .3, 1.8); box(white, 0, H + .33, L * .25, 1.4, .22, 1.3); }
-  // Letrero luminoso
-  signTex = canvasTex(512, 72, (c, w, h) => { c.fillStyle = '#101416'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffb52e'; c.font = '700 54px "Barlow Condensed","Arial Narrow",Arial'; c.textAlign = 'center'; c.fillText(sign, w / 2, 55, w - 24); }, false);
-  const sm = new THREE.MeshBasicMaterial({ map: signTex }), sy = spec.deck ? 2.72 : H - .1;
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(2.05, .32), sm); f.position.set(0, sy, L / 2 + .045); tilt.add(f);
-  const bk = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .28), sm); bk.position.set(0, spec.deck ? 2.6 : H - .22, -L / 2 - .045); bk.rotation.y = Math.PI; tilt.add(bk);
-  // Puertas, en el lado derecho (-x)
-  for (const z of [L / 2 - 1.35, -.4]) { box(dark, -1.27, 1.5, z, .03, 2.05, 1.5); for (const q of [-1, 1]) { const leafG = new THREE.Group(); leafG.position.set(-1.3, 1.5, z + q * .37); box(bodyMat, 0, 0, 0, .05, 2, .71, leafG); box(glass, -.02, .1, 0, .05, 1.6, .53, leafG); tilt.add(leafG); doors.push({ g: leafG, z: z + q * .37, q }); } }
-  // Ruedas
-  const wg = new THREE.CylinderGeometry(.48, .48, .34, 16).rotateZ(Math.PI / 2), hg = new THREE.CylinderGeometry(.24, .24, .36, 8).rotateZ(Math.PI / 2), hub = new THREE.MeshLambertMaterial({ color: '#b9c0c2' }), wl = L * .27;
-  for (const z of [wl, -wl]) for (const x of [-1.1, 1.1]) { const pivot = new THREE.Group(), spin = new THREE.Group(); spin.add(new THREE.Mesh(wg, dark), new THREE.Mesh(hg, hub)); const bar = new THREE.Mesh(BOX, dark); bar.scale.set(.37, .07, .4); spin.add(bar); pivot.add(spin); pivot.position.set(x, .48, z); busG.add(pivot); wheels.push({ pivot, spin, front: z > 0 }); }
-  bus.base = 2 * wl;
-  spot.position.set(0, 1.5, L / 2 + .3); spot.target.position.set(0, -.5, L / 2 + 16);
+  if (wheels[0]) wheels[0].spin.geometry.dispose(); wipe(tilt); tilt.clear(); if (trailer) { wipe(trailer); scene.remove(trailer); } wheels.forEach(w => w.pivot.removeFromParent());
+  bus.spec = spec; bodyMat.color.set(PAINTS[paint]); if (paint === 7) bodyMat.color.set('#33393f');
+  model = Autobuses.make(spec, PAINTS[paint], paint === 4, sign, { paint: bodyMat, glass: lunas, glassy: glass, head: headMat, brake: brakeMat, bl0: blinkMat[0], bl1: blinkMat[1] });
+  tilt.add(model.G); trailer = model.tail; if (trailer) scene.add(trailer); doors = model.doors; signTex = model.signTex; wheels = model.wheels;
+  for (const z of [model.wl, -model.wl]) for (const x of [-1.06, 1.06]) model.wheel(busG, x, z, z > 0);
+  bus.base = 2 * model.wl; bus.ax = null; bus.tr = bus.h;
+  spot.position.set(0, 1.2, spec.len / 2 + .3); spot.target.position.set(0, -.5, spec.len / 2 + 16);
+}
+/* Remolque del articulado: su eje sigue a la articulación sin resbalar, como en uno de verdad */
+const HITCH = .25;
+function haul(dt) {
+  const { tail, axle, len } = bus.spec; if (!tail) return; const hx = bus.x - Math.sin(bus.h) * (len / 2 + HITCH), hz = bus.z - Math.cos(bus.h) * (len / 2 + HITCH);
+  if (bus.ax == null || Math.hypot(hx - bus.ax, hz - bus.az) > axle + 3) bus.tr = bus.h; else bus.tr = Math.atan2(hx - bus.ax, hz - bus.az);
+  bus.tr = bus.h + clamp(wrap(bus.tr - bus.h), -.95, .95);
+  for (const z of [axle, tail]) { const x0 = hx - Math.sin(bus.tr) * z, z0 = hz - Math.cos(bus.tr) * z, q = edge(x0, z0), over = q ? q.over + 1.25 : 0; if (over > 0) { const x1 = x0 + (q.px - x0) / q.d * over, z1 = z0 + (q.pz - z0) / q.d * over; bus.tr = Math.atan2(hx - x1, hz - z1); if (Math.abs(bus.v) > 3) bus.v *= 1 - .6 * dt; } }
+  bus.ax = hx - Math.sin(bus.tr) * axle; bus.az = hz - Math.cos(bus.tr) * axle; bus.hx = hx; bus.hz = hz;
+  for (const c of cars) if (Math.abs(c.x - bus.ax) < 9 && Math.abs(c.z - bus.az) < 9) for (let z = 1; z < tail; z += 1.2) {   // el segundo cuerpo aparta los coches que roza
+    const dx = c.x - hx + Math.sin(bus.tr) * z, dz = c.z - hz + Math.cos(bus.tr) * z, d = Math.hypot(dx, dz), m = 2.25 - d; if (m <= 0 || d < .01) continue; const nx = dx / d, nz = dz / d, p = 1.2 + Math.abs(bus.v) * .3; c.x += nx * m; c.z += nz * m;
+    if (!c.hit) { c.hit = { vx: nx * p, vz: nz * p, w: (Math.random() - .5) * p * .5, y: 0, vy: 0, t: 0 }; if (p > 2.5) { thud(.25); shake = Math.max(shake, .12); } } break; }
 }
 /* Apoya el autobús en el terreno: altura, cuesta (up) e inclinación lateral (side) */
 function settle() {
@@ -551,11 +551,16 @@ function settle() {
 function drawBus(dt) {
   settle(); busG.position.set(bus.x, bus.gy + .06, bus.z); tilt.position.y = bus.y; busG.rotation.set(-bus.up, bus.h, bus.side, 'YXZ');
   tilt.rotation.set(bus.pitch, 0, bus.roll);
-  for (const w of wheels) { w.spin.rotation.x += bus.v * dt / .48; if (w.front) w.pivot.rotation.y = -bus.steer; }
-  for (const d of doors) { d.g.position.z = d.z + d.q * .62 * bus.door; d.g.position.x = -1.3 - Math.min(1, bus.door * 4) * .08; }
+  if (trailer) {
+    if (bus.ax == null || run.state === 'menu') { bus.ax = null; haul(0); } const y = bus.gy + .06 - Math.sin(bus.up) * (bus.spec.len / 2 + HITCH), psi = wrap(bus.tr - bus.h);
+    trailer.position.set(bus.hx, y + bus.y * .6, bus.hz); trailer.rotation.set(-Math.atan((y - .06 - height(bus.ax, bus.az)) / bus.spec.axle), bus.tr, bus.side + bus.roll * .7, 'YXZ');
+    model.rings.forEach((g, k) => { const t = k / 6, a = psi * t, z = HITCH - 2 * HITCH * t; g.rotation.y = a; g.position.x = Math.sin(a) * z; g.position.z = -bus.spec.len / 2 - HITCH + Math.cos(a) * z; });
+  }
+  for (const w of wheels) { w.spin.rotation.x += bus.v * dt / w.r; if (w.front) w.pivot.rotation.y = -bus.steer; }
+  for (const d of doors) { d.g.position.z = d.z + d.q * .5 * bus.door; d.g.position.x = -1.29 - Math.min(1, bus.door * 4) * .08; }
   brakeMat.color.set(input.brake > .05 || input.hand > 0 && run.line.free || run.state !== 'drive' ? '#ff2a20' : '#7a1712');
   const on = clock % .8 < .4; blinkMat[0].color.set(on && run.blink === 'left' ? '#ffb020' : '#7c4a12'); blinkMat[1].color.set(on && run.blink === 'right' ? '#ffb020' : '#7c4a12');
-  spot.visible = !!mood.night; glass.emissive.set(mood.night ? '#6b5a30' : '#000000');
+  spot.visible = !!mood.night; glass.emissive.set(mood.night ? '#6b5a30' : '#000000'); lunas.emissive.set(mood.night ? '#a8873c' : '#000000');
 }
 
 /* ---------- Objetos que se pueden derribar (modo libre) ---------- */
@@ -636,6 +641,8 @@ function buildFree() {   // sin ruta: todas las paradas de la ciudad, abiertas a
   route.pts = []; route.turns = []; route.len = 0; route.stops = [...all.values()]; buildStops(FREE);
 }
 function buildRoute(line) { tracePath(line); buildStops(line); }
+/* La misma ruta sin viajeros, horarios ni multas: solo conducir y batir tu tiempo */
+const tourOf = l => ({ ...l, free: true, tour: true, stops: [] });
 function tracePath(line) {
   const Ds = [...line.path].slice(1).map((b, k) => between(line.path[k], b)), pts = []; route.stops = []; route.turns = [];
   const push = (x, z) => { const l = pts[pts.length - 1]; pts.push({ x, z, s: l ? l.s + Math.hypot(x - l.x, z - l.z) : 0 }); };
@@ -654,24 +661,23 @@ function waiting(s) {   // viajeros que esperan bajo la marquesina
 }
 function buildStops(line) {   // marquesinas y viajeros
   stopG.traverse(o => { if (o.geometry && o.isMesh) o.geometry.dispose(); }); stopG.clear();
-  const m = new Merge(), gl = new Merge();
+  const m = new Merge(true), gl = new Merge(true);
   let due = 6, prev = 0;
   route.stops.forEach((s, k) => {
-    const color = s.color || line.color, h = s.h, L = (a, o) => spot2(s, a, o), put = (M, a, o, y, w, hh, dd, c) => { const [x, z] = L(a, o); M.box(x, y, z, w, hh, dd, c, h); };
-    due += (s.s - prev - (k ? 0 : 10)) / 5.9 + (k ? 13 : 0); prev = s.s; s.due = due;
+    const color = s.color || line.color, h = s.h, L = (a, o) => spot2(s, a, o), put = (M, a, o, y, w, hh, dd, c) => { const [x, z] = L(a, o); M.y0 = height(s.x, s.z); M.box(x, y, z, w, hh, dd, c, h); M.y0 = null; };
+    due += (s.s - prev - (k ? 0 : 10)) / (line.rural ? 9 : 5.9) + (k ? 13 : 0); prev = s.s; s.due = due;
     put(m, 0, 10.9, 2.75, 1.9, .14, 6, color); put(m, 0, 10.9, 2.63, 1.7, .08, 5.8, '#f7f3ea');
     for (const a of [-2.8, 2.8]) put(m, a, 11.6, 1.45, .1, 2.6, .1, '#34454c'), put(m, a, 10.2, 1.45, .1, 2.6, .1, '#34454c');
     put(m, 0, 11.4, .65, .5, .1, 3.6, '#a06c43'); put(gl, 0, 11.7, 1.55, .04, 1.9, 5.5, '#bfe2ea');
     put(m, 4.6, 8.6, 1.7, .1, 3.4, .1, '#34454c'); put(m, 4.6, 8.6, 3.2, .9, .9, .08, color); put(m, 4.6, 8.6, 3.2, .5, .5, .1, '#fff');
-    if (!line.free) for (const [a, o, w, l] of [[-8, 5.5, 3.6, .3], [8, 5.5, 3.6, .3], [0, 3.8, .3, 16], [0, 7.25, .3, 16]]) put(m, a, o, .1, w, .02, l, '#ffd02e');
-    if (!line.free) for (let z = -7; z < 8; z += 2) put(m, z, 7.0, .1, .5, .02, .9, '#ffd02e');
+    if (!line.free) { const c = stopAt(s.D), R = (a, b, o0, o1) => m.strip(s.D, c + a, c + b, o0, o1, .11, '#ffd02e'); R(-8.15, -7.85, 3.7, 7.3); R(7.85, 8.15, 3.7, 7.3); R(-8, 8, 3.65, 3.95); R(-8, 8, 7.1, 7.4); for (let z = -7; z < 8; z += 2) R(z - .45, z + .45, 6.75, 7.05); }
     const last = !line.free && k === route.stops.length - 1; Object.assign(s, { last, state: 'wait', alight: 0, people: last || line.free ? [] : waiting(s) });
   });
   stopG.add(m.mesh(vmat, true), gl.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .45 })));
 }
 
 /* ---------- Partida ---------- */
-const STILL = { vl: 0, yaw: 0, thr: 0, rpm: .2, gear: 0, shift: 0, y: 0, vy: 0, rollV: 0, pitchV: 0 };
+const STILL = { vl: 0, yaw: 0, thr: 0, rpm: .2, gear: 0, shift: 0, y: 0, vy: 0, rollV: 0, pitchV: 0, ax: null };
 const input = { hand: 0, steer: 0, gas: 0, brake: 0, wheel: 0, keys: {} };
 const run = { state: 'menu', line: LINES[0], t: 0, stop: 0, idx: 0, pax: 0, sat: 100, fares: 0, bonus: 0, fines: 0, rev: false, doorsOpen: false, exiting: [], cam: 0, blink: '', boarded: 0, onTime: 0 };
 /* Retos: al completar uno se cobra el premio y sube de nivel */
@@ -713,16 +719,16 @@ function start(line) {
   bankKm();
   initAudio();
   const spec = BUSES.find(b => b.id === save.bus) || BUSES[0];
-  setMood(line.mood); buildBus(spec, save.paint, line.free ? line.name : line.n + ' ' + line.names[line.names.length - 1]); if (line.free) buildFree(); else buildRoute(line);
-  const D = between('E', 'F'), p = line.free ? pose(D, trimA(D) + 12, BUS_LANE) : route.pts[4], q = line.free ? pose(D, trimA(D) + 13, BUS_LANE) : route.pts[5];
+  setMood(line.mood); buildBus(spec, save.paint, line.tour ? line.n + ' ' + line.name : line.free ? line.name : line.n + ' ' + line.names[line.names.length - 1]); if (line.free && !line.tour) buildFree(); else buildRoute(line);
+  const D = between('E', 'F'), p = line.free && !line.tour ? pose(D, trimA(D) + 12, BUS_LANE) : route.pts[4], q = line.free && !line.tour ? pose(D, trimA(D) + 13, BUS_LANE) : route.pts[5];
   Object.assign(bus, { x: p.x, z: p.z, h: Math.atan2(q.x - p.x, q.z - p.z), v: 0, steer: 0, door: 0, roll: 0, pitch: 0, ...STILL }); walkers.forEach(w => putWalker(w, 0)); run.zone = '';
-  Object.assign(run, { state: 'drive', line, t: 0, stop: 0, idx: 4, pax: 0, sat: 100, fares: 0, bonus: 0, fines: 0, rev: false, doorsOpen: false, exiting: [], boarded: 0, onTime: 0, hitT: 0, node: null, D: null, speedT: 0, tick: 0, off: 0, blink: '', pullout: 0, curb: false, km: 0, kmNew: 0, won: 0, drift: 0, combo: 0, comboT: 0, skid: 0, latA: 0, topple: 0, toppleT: 0, perf: 0, tip: 0, turn: null, light: '' });
+  Object.assign(run, { state: 'drive', line, t: 0, stop: 0, idx: 4, pax: 0, sat: 100, fares: 0, bonus: 0, fines: 0, rev: false, doorsOpen: false, exiting: [], boarded: 0, onTime: 0, hitT: 0, node: null, D: null, speedT: 0, tick: 0, off: 0, blink: '', pullout: 0, curb: false, km: 0, kmNew: 0, won: 0, limit: 50, toured: false, drift: 0, combo: 0, comboT: 0, skid: 0, latA: 0, topple: 0, toppleT: 0, perf: 0, tip: 0, turn: null, light: '' });
   release(); Object.assign(input, { steer: 0, wheel: 0 }); closeAt = [1e9, 1e9]; close.forEach(p => { if (p.down) resetProp(p); }); gather(); Object.values(KIND).forEach(m => m.visible = !!line.free); marks.count = markN = 0; $('hud').classList.toggle('libre', !!line.free);
   wang = shown = 0; wp = null; run.cam = save.cam; Cabina.reset(); spawnCars(); camInit = false;
   $('badge').textContent = line.n; $('badge').style.background = line.color;
   $('menu').hidden = true; $('dialog').hidden = true; $('hud').hidden = false; resize();
   $('satBox').hidden = !!line.free; $('cashLabel').textContent = line.free ? 'Recorrido' : 'Caja';
-  say(line.free ? 'Gana dinero haciendo locuras' : 'Próxima parada: ' + route.stops[0].name, false, 3.5); tone(660, .3); tone(520, .5, .15, 'sine', .22);
+  say(line.tour ? 'Sigue las flechas hasta el final' : line.free ? 'Gana dinero haciendo locuras' : 'Próxima parada: ' + route.stops[0].name, false, 3.5); tone(660, .3); tone(520, .5, .15, 'sine', .22);
 }
 function toMenu() { bankKm(); run.state = 'menu'; $('hud').hidden = true; $('dialog').hidden = true; $('menu').hidden = false; showroom(); renderMenu(); hush(); }
 function showroom() {
@@ -774,7 +780,7 @@ function leaveStop(s) {
   if (s.last) return finish();
   run.stop++; run.pullout = 2; setTimeout(() => { if (run.state === 'drive' && !run.doorsOpen) { say('Próxima parada: ' + route.stops[run.stop].name); tone(660, .3); tone(520, .5, .15, 'sine', .22); } }, 900);
 }
-function doorPos(k) { const z = k ? -.4 : bus.spec.len / 2 - 1.35, fx = Math.sin(bus.h), fz = Math.cos(bus.h); return [bus.x + fx * z - Math.cos(bus.h) * 1.5, bus.z + fz * z + Math.sin(bus.h) * 1.5]; }
+function doorPos(k) { const z = k ? -.4 : bus.spec.len / 2 - (bus.spec.nose || 0) - .82, fx = Math.sin(bus.h), fz = Math.cos(bus.h); return [bus.x + fx * z - Math.cos(bus.h) * 1.5, bus.z + fz * z + Math.sin(bus.h) * 1.5]; }
 function boarding(dt) {
   const s = route.stops[run.stop];
   if (run.doorsOpen && s && s.state === 'open') {
@@ -853,19 +859,19 @@ function step(dt) {
   run.brk = lerp(run.brk || 0, brk, Math.min(1, dt * 3.2)); if (!brk) run.brk = 0;      // freno progresivo
   const ks = (K.right ? 1 : 0) - (K.left ? 1 : 0); input.steer = lerp(input.steer, clamp(input.wheel + ks, -1, 1), Math.min(1, dt * (ks ? 4 : 14)));
   // Velocidad
-  const spec = bus.spec, free = !!run.line.free, v0 = bus.v, vmax = run.rev ? (free ? 5 : 3.5) : free ? 25 : 18, dir = run.rev ? -1 : 1;
+  const spec = bus.spec, free = !!run.line.free, v0 = bus.v, vmax = run.rev ? (free ? 5 : 3.5) : free ? spec.top || 25 : run.limit > 50 ? 25 : 18, dir = run.rev ? -1 : 1;
   if (input.handOn) input.hand = .75; else input.hand -= dt; const hand = free && input.hand > 0;   // un toque ya da para un derrape corto
   bus.thr = lerp(bus.thr, gas, Math.min(1, dt * 7));
   // Cambio automático: sube y baja de marcha, con un instante sin fuerza
-  const tops = GEARS[free ? 0 : 1], sp = Math.abs(bus.v); bus.shift -= dt;
+  const tops = GEARS[free || run.limit > 50 ? 0 : 1], sp = Math.abs(bus.v); bus.shift -= dt;
   if (bus.shift < -.35) { if (bus.gear < 4 && sp > tops[bus.gear] * (.8 + .16 * bus.thr)) { bus.gear++; bus.shift = .24; hiss(.12, .07, 1800); } else if (bus.gear && sp < tops[bus.gear - 1] * (.6 + .12 * bus.thr)) { bus.gear--; bus.shift = .16; } }
   bus.rpm = lerp(bus.rpm, clamp(Math.max(.2 + bus.thr * .16, sp / tops[bus.gear]), .2, 1.05), Math.min(1, dt * 9));
   let acc = 0; const locked = run.doorsOpen || bus.door > .1;
   if (gas && !locked) acc += dir * spec.acc * (free ? 1.6 : 1) * Math.max(0, bus.thr - Math.pow(Math.abs(bus.v) / vmax, 2)) * (bus.shift > 0 ? .3 : 1);
   if (gas && locked && msgT <= 0 && run.t - (run.lockMsg || -9) > 3) { run.lockMsg = run.t; say('Cierra las puertas para arrancar', true); }
   bus.v += acc * dt;
-  const grip = (mood.night ? 5.4 : 7.6) * (spec.grip || 1) * (run.curb ? .8 : 1); run.grip = grip;
-  const drag = (acc ? .05 : .55) + run.brk * (mood.night ? 4.6 : free ? 6.4 : 5.2) + (hand ? 1.6 : 0) + (locked ? 4 : 0) + (run.curb ? 1 : 0);
+  const grip = (mood.night ? 5.4 : 7.6) * (spec.grip || 1) * (run.curb ? spec.dirt ? .97 : .8 : 1); run.grip = grip;
+  const drag = (acc ? .05 : .55) + run.brk * (mood.night ? 4.6 : free ? 6.4 : 5.2) + (hand ? 1.6 : 0) + (locked ? 4 : 0) + (run.curb ? spec.dirt ? .25 : 1 : 0);
   // Cuestas: frenan al subir y empujan al bajar. Parado y sin gas, el autobús no se va
   settle(); const pull = 6.4 * Math.sin(bus.up); if (Math.abs(bus.v) > .35 || acc) bus.v -= pull * dt; if (!acc && Math.abs(bus.v) < .35) bus.v = 0;
   bus.v -= Math.sign(bus.v) * Math.min(Math.abs(bus.v), drag * dt);
@@ -901,7 +907,7 @@ function step(dt) {
   bus.pitch = clamp(bus.pitch + bus.pitchV * dt, -.09, .09); bus.roll = clamp(bus.roll + bus.rollV * dt, -.14, .14); bus.y = clamp(bus.y + bus.vy * dt, -.14, .16);
   const climb = Math.tan(bus.up) * bus.v; bus.vy = clamp(bus.vy - clamp((climb - bus.climb) * .5, -.12, .12), -2, 2); bus.climb = climb;
   bus.door = clamp(bus.door + (run.doorsOpen ? 1 : -1) * dt * 1.8, 0, 1);
-  collide();
+  collide(); haul(dt);
   // Bordillo
   const fx = Math.sin(bus.h), fz = Math.cos(bus.h); let curb = false;
   for (const l of [-1, 1]) for (const w of [-1.05, 1.05]) if (onCurb(bus.x + fx * l * bus.base / 2 + fz * w, bus.z + fz * l * bus.base / 2 - fx * w)) curb = true;
@@ -909,11 +915,11 @@ function step(dt) {
   if (curb !== run.curb && Math.abs(bus.v) > 1) { const p = Math.min(1, Math.abs(bus.v) / 12); bus.vy += (curb ? 1 : -.7) * p; bus.rollV += (Math.random() < .5 ? -1 : 1) * p * .3; bus.pitchV -= p * .2; }
   run.curb = curb;
   // Exceso de velocidad
-  const kmh = Math.abs(bus.v) * 3.6; run.speedT = kmh > 56 ? run.speedT + dt : 0; if (run.speedT > 2.5) { run.speedT = -8; fine(15, 'Exceso de velocidad', 4); }
+  const kmh = Math.abs(bus.v) * 3.6; run.speedT = kmh > run.limit + 6 ? run.speedT + dt : 0; if (run.speedT > 2.5) { run.speedT = -8; fine(15, 'Exceso de velocidad', 4); }
   // Semáforo en rojo
   const nx = bus.x + fx * spec.len / 2, nz = bus.z + fz * spec.len / 2, loc = locate(nx, nz, bus.h);
   if (run.node && Math.hypot(nx - run.node.x, nz - run.node.z) > 34) run.node = null;
-  run.light = '';
+  run.light = ''; if (loc) run.limit = ['campo', 'sierra', 'puente'].includes(loc.D.e.zone) ? 90 : 50;
   if (loc && !run.node) {
     const rest = loc.D.len - trimB(loc.D) - 4.6 - loc.s, st = lightState(loc.D); run.rest = rest;
     if (rest < -1.2) { if (rest > -9 && bus.v > 0 && run.D === loc.D && loc.lat > 0 && st === 'r') fine(20, 'Semáforo en rojo', 8); run.node = Calles.nodes[loc.D.b]; }
@@ -925,7 +931,18 @@ function step(dt) {
   driveSound(gas);
   if (ac) { if (run.blink && Math.floor(clock / .4) !== run.tick) { run.tick = Math.floor(clock / .4); tone(run.tick % 2 ? 900 : 1100, .03, .04, 'square'); } }
 }
+function track() {   // punto de la ruta más cercano
+  let best = 1e9, bi = run.idx; const lim = run.off > 14 ? route.pts.length : Math.min(route.pts.length, run.idx + 14);
+  for (let k = Math.max(0, run.idx - 6); k < lim; k++) { const p = route.pts[k], q = Math.hypot(p.x - bus.x, p.z - bus.z) + Math.abs(k - run.idx) * .002; if (q < best) { best = q; bi = k; } }
+  run.idx = bi; if (best > 14 && run.off <= 14) say('Fuera de ruta: mira el mapa', true, 3); run.off = best;
+}
+function endTour() {
+  run.toured = true; const n = run.line.n, t = run.t, old = save.best[n], rec = !old || t < old, eu = Math.round(route.len / 100); if (rec) save.best[n] = t; save.money += eu; run.won += eu; const won = bankKm(); store(); run.state = 'end'; hush(); release();
+  [523, 659, 784].forEach((f, q) => tone(f, .4, .16, 'triangle', q * .18)); const row = (a, b, c = '') => `<div class="row ${c}"><span>${a}</span><span>${b}</span></div>`, l = LINES[n - 1];
+  dialog('Ruta completada', row('Tiempo', mmss(t), rec ? 'won' : '') + row(rec && old ? 'Récord anterior' : 'Tu mejor tiempo', mmss(rec && old ? old : save.best[n])) + row('Premio de la ruta', '+' + eur(eu)) + row('Ganado en total', eur(run.won)) + won.map(g => row(`Reto conseguido: ${g.text.toLowerCase()}`, '+' + eur(g.prize), 'won')).join(''), [['Seguir conduciendo', () => { run.state = 'drive'; $('dialog').hidden = true; }], ['Repetir la ruta', () => start(tourOf(l))], [LINES[n] ? 'Ruta siguiente' : 'Primera ruta', () => start(tourOf(LINES[n] || LINES[0]))], ['Volver al menú', toMenu]]);
+}
 function freeRoam(dt) {
+  if (run.line.tour && !run.toured) { track(); if (run.idx > route.pts.length - 8 && run.off < 14) return endTour(); }
   run.comboT -= dt; if (run.comboT <= 0) { run.combo = 0; run.full = false; }
   if (run.kmNew > .25) prize(bankKm());
   // Objetos: se cuentan juntos los que caen seguidos
@@ -944,12 +961,10 @@ function freeRoam(dt) {
   run.blink = Math.abs(bus.v) > 9 ? '' : bus.steer > .2 ? 'right' : bus.steer < -.2 ? 'left' : '';
 }
 function followRoute(dt) {
-  let best = 1e9, bi = run.idx; const lim = run.off > 14 ? route.pts.length : Math.min(route.pts.length, run.idx + 14);
-  for (let k = Math.max(0, run.idx - 6); k < lim; k++) { const p = route.pts[k], q = Math.hypot(p.x - bus.x, p.z - bus.z) + Math.abs(k - run.idx) * .002; if (q < best) { best = q; bi = k; } }
-  run.idx = bi; if (best > 14 && run.off <= 14) say('Fuera de ruta: mira el mapa', true, 3); run.off = best;
-  const s = route.pts[bi].s, tn = route.turns.find(t => t.s > s - 16); run.turn = tn && tn.s - s < 75 ? tn : null; run.blink = tn && tn.s - s < 32 ? tn.dir : '';
+  track();
+  const s = route.pts[run.idx].s, tn = route.turns.find(t => t.s > s - 16); run.turn = tn && tn.s - s < 75 ? tn : null; run.blink = tn && tn.s - s < 32 ? tn.dir : '';
   const st = route.stops[run.stop]; if (st && Math.abs(st.s - s) < 28 && st.state === 'wait') run.blink = 'right'; run.pullout -= dt; if (run.pullout > 0) run.blink = 'left';
-  if (st && st.state === 'wait' && s > st.s + 18 && !run.doorsOpen && best < 8) {
+  if (st && st.state === 'wait' && s > st.s + 18 && !run.doorsOpen && run.off < 8) {
     st.state = 'done'; hurt(15); say(`Te has saltado ${st.name}`, true, 3); if (st.last) finish(); else run.stop++;
   }
 }
@@ -988,7 +1003,8 @@ let tab = 'free';
 function renderMenu() {
   $('money').textContent = eur(save.money); $('tabLines').className = tab === 'lines' ? 'on' : ''; $('tabGarage').className = tab === 'garage' ? 'on' : ''; $('lines').hidden = tab !== 'lines'; $('tabFree').className = tab === 'free' ? 'on' : ''; $('free').hidden = tab !== 'free'; $('garage').hidden = tab !== 'garage'; $('tabGoals').className = tab === 'goals' ? 'on' : ''; $('goals').hidden = tab !== 'goals';
   $('goals').innerHTML = GOALS.map(goalOf).map(g => `<div class="goal"><span class="grow">${g.text}<small>Nivel ${g.level}: ${num(Math.floor(g.have * 10) / 10)} de ${g.need}</small><i class="bar"><i style="width:${Math.min(100, g.have / g.need * 100)}%"></i></i></span><b>${g.prize} €</b></div>`).join('');
-  $('lines').innerHTML = LINES.map((l, k) => { const open = !k || save.stars[k - 1]; return `<button class="line" data-k="${k}" ${open ? '' : 'disabled'}><b class="num" style="background:${l.color}">${l.n}</b><span class="grow">${l.name}<small>${open ? l.info : `Completa la línea ${k} para abrirla`}</small></span>${open ? (save.stars[k] ? starsHtml(save.stars[k]) : '<span class="go">Conducir</span>') : ''}</button>`; }).join('');
+  const kms = l => { let d = 0; for (let k = 0; k < l.path.length - 1; k++) d += between(l.path[k], l.path[k + 1]).len; return num(d / 1000) + ' km'; };
+  $('lines').innerHTML = `<div class="opt"><span>Modo</span><div class="seg"><button data-people="" class="${save.people ? '' : 'on'}">Solo conducir</button><button data-people="1" class="${save.people ? 'on' : ''}">Con viajeros</button></div></div>` + [['Urbanas', false], ['Rurales', true]].map(([t, ru]) => `<h3>${t}</h3>` + LINES.map((l, k) => !!l.rural !== ru ? '' : `<button class="line" data-k="${k}"><b class="num" style="background:${l.color}">${l.n}</b><span class="grow">${l.name}<small>${kms(l)}, ${l.info}</small></span>${save.people ? save.stars[k] ? starsHtml(save.stars[k]) : '<span class="go">Conducir</span>' : save.best[l.n] ? `<span class="go">${mmss(save.best[l.n])}</span>` : '<span class="go">Conducir</span>'}</button>`).join('')).join('');
   $('garage').innerHTML = BUSES.map((b, k) => { const own = save.owned.includes(b.id), cur = save.bus === b.id; return `<div class="bus"><span class="grow">${b.name}<small>${b.info}</small></span><button data-k="${k}" ${cur || (!own && save.money < b.price) ? 'disabled' : ''}>${cur ? 'En uso' : own ? 'Usar' : (save.money < b.price ? 'Cuesta ' : 'Comprar, ') + b.price + ' €'}</button></div>`; }).join('') + `<div class="paint"><span class="grow">Pintura</span>${PAINTS.map((c, k) => `<button data-p="${k}" class="${k === save.paint ? 'on' : ''}" style="background:${c}" aria-label="Color ${k + 1}"></button>`).join('')}</div>`;
   $('viewOpts').innerHTML = viewOpts();
   $('hours').innerHTML = HOURS.map(([id, t, c]) => `<button class="line" data-h="${id}"><b class="num" style="background:${c}"></b><span class="grow">${t}</span><span class="go">Conducir</span></button>`).join('');
@@ -999,7 +1015,7 @@ $('tabGoals').onclick = () => { tab = 'goals'; renderMenu(); };
 $('skip').onclick = () => { save.guide = true; store(); guide(); };
 $('tabFree').onclick = () => { tab = 'free'; renderMenu(); };
 $('hours').onclick = e => { const b = e.target.closest('button'); if (b) { FREE.mood = save.hour = b.dataset.h; store(); goFull(); start(FREE); } };
-$('lines').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { goFull(); start(LINES[+b.dataset.k]); } };
+$('lines').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.people !== undefined) { save.people = !!b.dataset.people; store(); renderMenu(); return; } goFull(); const l = LINES[+b.dataset.k]; start(save.people ? l : tourOf(l)); };
 $('garage').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.p) save.paint = +b.dataset.p; else { const s = BUSES[+b.dataset.k]; if (!save.owned.includes(s.id)) { if (save.money < s.price) return; save.money -= s.price; save.owned.push(s.id); } save.bus = s.id; } store(); showroom(); renderMenu(); };
 $('assist').onclick = e => { const b = e.target.closest('button'); if (b) { save.assist = +b.dataset.k; store(); renderMenu(); } };
 
@@ -1049,7 +1065,8 @@ const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2
 function drawHud() { if (run.line.free) freeHud(); else lineHud(); drawMap(); }
 function freeHud() {
   const q = locate(bus.x, bus.z, bus.h), k = Math.round(Math.abs(bus.v) * 3.6); if (q && !run.node) { set('stopName', q.D.e.name || STREETS[q.D.e.way]); const z = Paisaje.ZONES[q.D.e.zone]; if (z && run.zone !== q.D.e.zone && q.d < 40) arrive(q.D.e.zone, z); }
-  set('stopDist', eur(run.won) + ' ganados'); $('stopTime').className = ''; set('stopTime', run.km.toFixed(1).replace('.', ',') + ' km'); $('park').hidden = true; $('turn').style.visibility = 'hidden';
+  const tour = run.line.tour && !run.toured, togo = tour ? route.len - route.pts[run.idx].s : 0; set('stopDist', tour ? `Faltan ${togo > 950 ? num(togo / 1000) + ' km' : Math.round(togo / 10) * 10 + ' m'}` : eur(run.won) + ' ganados'); $('stopTime').className = ''; set('stopTime', tour ? mmss(run.t) : run.km.toFixed(1).replace('.', ',') + ' km'); $('park').hidden = true;
+  const tn = tour && route.turns.find(q => q.s > route.pts[run.idx].s - 4 && q.s - route.pts[run.idx].s < 160); $('turn').style.visibility = tn ? 'visible' : 'hidden'; if (tn) { $('turn').className = tn.dir; set('turnDist', Math.max(0, Math.round((tn.s - route.pts[run.idx].s) / 5) * 5) + ' m'); }
   $('racha').hidden = !(run.combo > 0); if (run.combo > 0) { set('rachaN', '×' + run.combo); $('rachaBar').style.width = clamp(run.comboT / 7 * 100, 0, 100) + '%'; }
   set('kmh', '' + k); $('speed').className = ''; $('light').className = run.light; set('gear', run.rev ? 'R' : 'D'); $('gear').className = run.rev ? 'rev' : '';
 }
@@ -1089,7 +1106,7 @@ $('mapaC').addEventListener('pointercancel', e => big.fingers.delete(e.pointerId
 $('mapaC').addEventListener('wheel', e => { e.preventDefault(); zoomBig(Math.exp(-e.deltaY * .002), ...mapPoint(e)); }, { passive: false });
 $('mapaX').onclick = closeMap; $('mapaMas').onclick = () => zoomBig(1.5); $('mapaMenos').onclick = () => zoomBig(1 / 1.5);
 function travel(D, s) {
-  const p = pose(D, trimA(D) + s, BUS_LANE); Object.assign(bus, { x: p.x, z: p.z, h: p.h, v: 0, steer: 0, ...STILL, climb: 0 }); run.rev = false; run.node = run.D = null; run.lane = run.aid = run.road = run.fix = run.drift = 0; run.zone = ''; wang = shown = 0; input.wheel = 0; camInit = false; settle();
+  const p = pose(D, trimA(D) + s, BUS_LANE); Object.assign(bus, { x: p.x, z: p.z, h: p.h, v: 0, steer: 0, ...STILL, climb: 0 }); run.rev = false; run.node = run.D = null; bus.ax = null; run.lane = run.aid = run.road = run.fix = run.drift = 0; run.zone = ''; wang = shown = 0; input.wheel = 0; camInit = false; settle();
   spawnCars(); walkers.forEach(w => putWalker(w, 0)); gather(); hideFar();
 }
 function lineHud() {
@@ -1101,7 +1118,7 @@ function lineHud() {
   $('park').hidden = !near0; if (near0) { $('park').className = best ? 'best' : fit ? 'fit' : ''; $('parkDot').style.left = clamp(82 + d.along / 32 * 82, 2, 98) + '%'; }
   if (here && s.last) set('stopTime', 'bajan todos');
   $('turn').style.visibility = run.turn ? 'visible' : 'hidden'; if (run.turn) { $('turn').className = run.turn.dir; set('turnDist', Math.max(0, Math.round((run.turn.s - at0) / 5) * 5) + ' m'); }
-  const k = Math.round(Math.abs(bus.v) * 3.6); set('kmh', '' + k); $('speed').className = k > 52 ? 'over' : ''; $('light').className = run.light;
+  const k = Math.round(Math.abs(bus.v) * 3.6); set('kmh', '' + k); $('speed').className = k > run.limit + 2 ? 'over' : ''; $('light').className = run.light;
   set('pax', run.pax + '/' + bus.spec.cap); set('sat', '' + Math.round(run.sat)); set('cash', eur(run.fares + run.bonus - run.fines));
   const ready = !run.doorsOpen && d && d.ok && s.state === 'wait' && Math.abs(bus.v) < .4 || run.doorsOpen && s.done && !s.last;
   set('doors', run.doorsOpen ? 'Cerrar puertas' : 'Abrir puertas'); $('doors').className = ready ? 'ready' : run.doorsOpen ? 'open' : ''; set('gear', run.rev ? 'R' : 'D'); $('gear').className = run.rev ? 'rev' : '';
@@ -1117,7 +1134,7 @@ function drawMap() {
   c.setTransform(1, 0, 0, 1, 112, 140); c.fillStyle = '#12303a'; c.beginPath(); c.moveTo(0, -17); c.lineTo(12, 13); c.lineTo(0, 6); c.lineTo(-12, 13); c.fill();
 }
 function drawChevrons() {
-  const on = !run.line.free && (run.state === 'drive' || run.state === 'pause'); chev.visible = on; if (!on) return;
+  const on = (!run.line.free || run.line.tour && !run.toured) && (run.state === 'drive' || run.state === 'pause'); chev.visible = on; if (!on || !route.pts[run.idx]) return;
   const st = route.stops[run.stop], end = st && st.state === 'wait' ? st.s - 6 : 1e9, s0 = Math.ceil((route.pts[run.idx].s + bus.spec.len / 2 + 3) / 6) * 6; let n = 0, k = run.idx;
   for (let q = 0; q < 12; q++) { const g = s0 + q * 6; if (g > end) break; while (k < route.pts.length - 2 && route.pts[k + 1].s < g) k++; const a = route.pts[k], b = route.pts[k + 1]; if (!b || g > route.len) break; const f = clamp((g - a.s) / (b.s - a.s), 0, 1); M1.compose(V1.set(lerp(a.x, b.x, f), height(lerp(a.x, b.x, f), lerp(a.z, b.z, f)) + .12, lerp(a.z, b.z, f)), Q1.setFromAxisAngle(UP, Math.atan2(b.x - a.x, b.z - a.z)), V2.set(1, 1, 1)); chev.setMatrixAt(n++, M1); }
   chev.count = n; chev.instanceMatrix.needsUpdate = true;
@@ -1128,7 +1145,7 @@ let camInit = false, camH = 0, camY = 0; const look = new THREE.Vector3(), calm 
 function moveCam(dt) {
   const L = bus.spec.len, tall = VW < VH; let fov = tall ? 68 : 52;
   if (run.state === 'menu') {
-    const a = bus.h + .62 + (calm ? 0 : Math.sin(clock * .12) * .3), D = tall ? 18 : 15;
+    const a = bus.h + .62 + (calm ? 0 : Math.sin(clock * .12) * .3), D = (tall ? 18 : 15) + (bus.spec.tail ? 3 : 0);
     camera.position.set(bus.x + Math.sin(a) * D, 3.6, bus.z + Math.cos(a) * D); look.set(bus.x + Math.sin(bus.h) * 1.8, 2, bus.z + Math.cos(bus.h) * 1.8); camera.lookAt(look);
     const w = VW, h = VH; const mid = tall ? ($('menu').children[0].getBoundingClientRect().bottom + $('menu').children[1].getBoundingClientRect().top) / 2 : 0; tall ? camera.setViewOffset(w, h, 0, h / 2 - mid, w, h) : camera.setViewOffset(w, h, w * .22, 0, w, h);
   } else {
@@ -1146,8 +1163,8 @@ function moveCam(dt) {
       busG.updateMatrixWorld(); camera.position.set(.62, 2.14 + jy * .3 + bus.pitch * -z + bus.y + hum, z); busG.localToWorld(camera.position);
       camera.rotation.set(-Cabina.PITCH - bus.pitch * .6 + bus.up, bus.h + Math.PI - headLook, -bus.roll * .8 - bus.side, 'YXZ');
     }
-    else if (run.cam === 2) { const fx = Math.sin(camH), fz = Math.cos(camH); camera.position.set(bus.x - fx * 9, bus.gy + 40, bus.z - fz * 9); look.set(bus.x + fx * 7, bus.gy, bus.z + fz * 7); }
-    else { const fx = Math.sin(camH), fz = Math.cos(camH); let D = L / 2 + (tall ? 9.5 : 8) + clamp(bus.v * .07, 0, 1.6); while (D > 5 && inBlock(bus.x - fx * D, bus.z - fz * D, .6)) D -= .5; const cy = bus.gy - Math.sin(bus.up) * D * .75; camY = fresh ? cy : lerp(camY, cy, Math.min(1, dt * 7)); camera.position.set(bus.x - fx * D, Math.max(camY, height(bus.x - fx * D, bus.z - fz * D) - 1) + bus.spec.h + (tall ? 4.6 : 3.2) + jy, bus.z - fz * D); look.set(bus.x + fx * 9, bus.gy + Math.sin(bus.up) * 7 + (tall ? .4 : 1.2), bus.z + fz * 9); }
+    else if (run.cam === 2) { const fx = Math.sin(camH), fz = Math.cos(camH); camera.position.set(bus.x - fx * 9, bus.gy + (bus.spec.tail ? 48 : 40), bus.z - fz * 9); look.set(bus.x + fx * 7, bus.gy, bus.z + fz * 7); }
+    else { const fx = Math.sin(camH), fz = Math.cos(camH); let D = L / 2 + (tall ? 9.5 : 8) + clamp(bus.v * .07, 0, 1.6) + (bus.spec.tail || 0), min = bus.spec.tail ? 17 : 5; while (D > min && inBlock(bus.x - fx * D, bus.z - fz * D, .6)) D -= .5; const cy = bus.gy - Math.sin(bus.up) * D * .75; camY = fresh ? cy : lerp(camY, cy, Math.min(1, dt * 7)); camera.position.set(bus.x - fx * D, Math.max(camY, height(bus.x - fx * D, bus.z - fz * D) - 1) + bus.spec.h + (tall ? 4.6 : 3.2) + jy, bus.z - fz * D); look.set(bus.x + fx * 9, bus.gy + Math.sin(bus.up) * 7 + (tall ? .4 : 1.2), bus.z + fz * 9); }
     if (run.cam !== 1) camera.lookAt(look);
   }
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -1202,5 +1219,5 @@ if (save.stars[0]) save.guide = true;   // quien ya ha completado una línea no 
 showroom(); renderMenu(); resize(); hideFar();
 if (document.fonts) document.fonts.ready.then(() => { if (run.state === 'menu') showroom(); });
 requestAnimationFrame(tick);
-window.juego = { settle, travel, bigMap, Paisaje, between, run, bus, input, route, cars, step, start, render, toggleDoors, dock, props, recenter, renderMenu, save, gain, info: renderer.info, view: () => ({ headLook, fov: camera.fov }), Calles, Cabina, LINES, FREE, lightState };   // útil para pruebas
+window.juego = { free3d: f => { drawBus(0); f(camera); renderer.render(scene, camera); }, BUSES, tourOf, buildBus, haul, showroom, settle, travel, bigMap, Paisaje, between, run, bus, input, route, cars, step, start, render, toggleDoors, dock, props, recenter, renderMenu, save, gain, info: renderer.info, view: () => ({ headLook, fov: camera.fov }), Calles, Cabina, LINES, FREE, lightState };   // útil para pruebas
 }

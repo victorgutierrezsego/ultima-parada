@@ -68,8 +68,8 @@ nav button{height:44px;padding:0 12px;flex:1 0 auto;border-radius:12px;backgroun
 .bus{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .bus button,.box button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;white-space:nowrap}
 .bus button:disabled{background:none;color:var(--ink);opacity:.7}
-.paint{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
-.paint button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #b8c8c8}.paint .on{box-shadow:0 0 0 3px var(--ink)}
+.paint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 10px}
+.paint span{flex-basis:100%}.paint button{width:42px;height:42px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #b8c8c8}.paint .on{box-shadow:0 0 0 3px var(--ink)}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;flex-wrap:wrap}
 #assist,.seg{display:flex;align-items:center;background:var(--soft);border-radius:12px}
 #assist button,.seg button{height:44px;padding:0 13px;border-radius:12px;background:none}#assist .on,.seg .on{background:var(--sun)}
@@ -129,3 +129,4 @@ h2{font-size:36px;line-height:1.05;margin:0 0 10px}
 #mapa button{position:absolute;right:var(--r);width:48px;height:48px;border-radius:14px;background:#fff;color:var(--ink);font-size:28px;font-weight:700;line-height:1;box-shadow:0 1px 6px rgba(18,48,58,.35)}
 #mapaX{top:calc(var(--t) + 12px)}#mapaMas{bottom:calc(var(--b) + 68px)}#mapaMenos{bottom:calc(var(--b) + 12px)}
 #mapa p{position:absolute;left:var(--l);bottom:calc(var(--b) + 12px);margin:0;background:var(--ink);color:#fff;border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;pointer-events:none}
+#lines h3{margin:10px 0 6px;font-size:15px;font-weight:700}
