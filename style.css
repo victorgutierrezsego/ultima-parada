@@ -57,7 +57,7 @@ h1{font-size:clamp(46px,14vw,76px);line-height:.95;margin:0;color:var(--ink)}
 #menu header p{margin:8px 0 0;font-size:18px;max-width:17em}
 .sheet{pointer-events:auto;background:#fff;border-radius:24px 24px 0 0;padding:14px var(--r) calc(var(--b) + 14px) var(--l);width:100%;max-width:620px;max-height:64%;overflow-y:auto}
 nav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-nav button{height:44px;padding:0 12px;flex:1 0 auto;border-radius:12px;background:none}nav .on{background:var(--ink);color:#fff}
+nav button{height:44px;padding:0 8px;flex:1 0 auto;border-radius:12px;background:none}nav .on{background:var(--ink);color:#fff}
 #money{font-weight:700}
 .line{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--soft);border-radius:14px;padding:10px 12px 10px 10px;margin-bottom:8px;min-height:66px}
 .line .num{color:#fff;font-size:30px;width:46px;height:46px;border-radius:11px;display:grid;place-items:center;flex:none}
@@ -129,4 +129,7 @@ h2{font-size:36px;line-height:1.05;margin:0 0 10px}
 #mapa button{position:absolute;right:var(--r);width:48px;height:48px;border-radius:14px;background:#fff;color:var(--ink);font-size:28px;font-weight:700;line-height:1;box-shadow:0 1px 6px rgba(18,48,58,.35)}
 #mapaX{top:calc(var(--t) + 12px)}#mapaMas{bottom:calc(var(--b) + 68px)}#mapaMenos{bottom:calc(var(--b) + 12px)}
 #mapa p{position:absolute;left:var(--l);bottom:calc(var(--b) + 12px);margin:0;background:var(--ink);color:#fff;border-radius:12px;padding:8px 14px;font-weight:600;font-size:15px;pointer-events:none}
-#lines h3{margin:10px 0 6px;font-size:15px;font-weight:700}
+#lines h3,#shop h3{margin:10px 0 6px;font-size:15px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:0 12px;border-radius:12px;background:var(--soft);display:flex;align-items:center;gap:7px;font-size:15px}.chips small{font-size:14px;font-weight:700}.chips i{width:16px;height:16px;border-radius:50%}.chips .on{background:var(--sun)}.chips button:disabled{opacity:.5}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{width:26px;height:6px;border-radius:3px;background:#c3d3d3}.pips .on{background:var(--red)}
+#skyOpts .seg button,.live .seg button{padding:0 10px}

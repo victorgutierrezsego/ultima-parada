@@ -51,11 +51,12 @@ html{touch-action:manipulation}
 <main id="menu">
   <header><h1>Última Parada</h1><p>Lleva a tu gente a casa, a la hora y sin frenazos.</p><p>Tienes <b id="money"></b></p></header>
   <div class="sheet">
-    <nav><button id="tabFree" class="on">Libre</button><button id="tabGarage">Cochera</button><button id="tabLines">Rutas</button><button id="tabGoals">Retos</button></nav>
+    <nav><button id="tabFree" class="on">Libre</button><button id="tabGarage">Cochera</button><button id="tabShop">Taller</button><button id="tabLines">Rutas</button><button id="tabGoals">Retos</button></nav>
     <div id="lines"></div>
     <div id="garage" hidden></div>
+    <div id="shop" hidden></div>
     <div id="goals" hidden></div>
-    <div id="free" hidden><p>Conduce a tu aire. Derrapa, roza coches y derriba conos para ganar dinero. Toca el mapa para verlo entero y viajar a otra zona.</p><div id="hours"></div></div>
+    <div id="free" hidden><p>Conduce a tu aire. Derrapa, roza coches y derriba conos para ganar dinero. Toca el mapa para verlo entero y viajar a otra zona.</p><div id="hours"></div><div id="skyOpts"></div></div>
     <div class="opt"><span>Ayuda al volante</span><div id="assist"></div></div>
     <div id="viewOpts"></div>
   </div>
@@ -70,6 +71,7 @@ html{touch-action:manipulation}
 <script src="cabina.js"></script>
 <script src="paisaje.js"></script>
 <script src="autobuses.js"></script>
+<script src="cielo.js"></script>
 <script src="game.js"></script>
 <div id="instalar" hidden><span>Para jugar a pantalla completa: pulsa <b>Compartir</b> en Safari y luego <b>Añadir a pantalla de inicio</b>.</span><button>Entendido</button></div>
 <script>

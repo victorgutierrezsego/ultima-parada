@@ -19,7 +19,7 @@ const LINES = [
   { n: 2, name: 'Ensanche', color: '#1c7f56', mood: 'tarde', info: 'vuelta por los barrios',
     path: 'GFEDHKEBC', stops: [1,2,3,4,5,6,7],
     names: ['Jardines', 'Biblioteca', 'Molino', 'Instituto', 'Hospital', 'Avenida Mayor', 'Estación Norte'] },
-  { n: 3, name: 'Búho nocturno', color: '#34408f', mood: 'noche', info: 'de noche y con lluvia',
+  { n: 3, name: 'Búho nocturno', color: '#34408f', mood: 'noche', wx: 'lluvia', info: 'de noche y con lluvia',
     path: 'HDBCFLKEFGJ', stops: [1,2,3,4,5,6,7,8,9],
     names: ['Universidad', 'Estación Norte', 'Cines', 'Catedral', 'Plaza del Reloj', 'Hospital', 'Museo', 'Avenida del Este', 'Puerto'] },
   // A partir de aquí, por el mapa grande. rural: fuera de la ciudad, con límite de 90 y horarios más ágiles
@@ -33,31 +33,30 @@ const LINES = [
   { n: 11, name: 'La Gran Vuelta', color: '#23323a', rural: true, mood: 'dia', info: 'todo el mapa en un solo viaje', path: ['C', 'T1', 'T2', 'T3', 'M6', 'M5', 'W6', 'W5', 'W4', 'W2', 'H', 'I', 'S1', 'S3', 'P2', 'T8', 'T5', 'T4', 'G'], stops: [0, 2, 3, 5, 6, 8, 10, 12, 14, 17], names: ['Avenida del Capital', 'Congresos', 'Autovía de la Sierra', 'Puerto de la Sierra', 'Mirador del Cañón', 'Aeródromo', 'Paseo Marítimo', 'La Feria', 'La Lonja', 'Bulevar Central'] },
 ];
 const FREE = { n: 'L', name: 'Conducción libre', color: '#1b78c2', free: true, mood: 'dia', names: ['Conducción libre'] };
-const HOURS = [['dia', 'De día', '#8fd0e6'], ['tarde', 'Al atardecer', '#ffc39a'], ['noche', 'Noche con lluvia', '#2b3a5c']];
+const HOURS = [['dia', 'Salir por la mañana', '#8fd0e6', 9], ['tarde', 'Salir al atardecer', '#ffc39a', 18.4], ['noche', 'Salir de noche', '#2b3a5c', 22.3]], horaDe = id => (HOURS.find(q => q[0] === id) || HOURS[0])[3];
 const STREETS = ['Ronda del Litoral', 'Avenida Mayor', 'Calle del Molino', 'Paseo del Teatro', 'Gran Vía del Puerto'];
 const TRAFFIC = [['nada', 0], ['poco', 12], ['normal', 28]];
+let tab = 'free';
 const BUSES = [
   { id: 'urbano', name: 'Urbano 11', info: '40 plazas, equilibrado', grip: 1, lean: 1, len: 11, h: 3, cap: 40, acc: 2.3, price: 0, rake: .18, num: '114' },
   { id: 'mini', name: 'Microbús', info: '26 plazas, rápido y ágil en las curvas', grip: 1.14, lean: .8, len: 8, h: 2.8, cap: 26, acc: 3, price: 120, rake: .4, style: 'diagonal', num: '27', seat: '#d9702b', seat2: '#a9531c' },
   { id: 'doble', name: 'Dos pisos', info: '75 plazas, pesado, se inclina mucho', grip: .86, lean: 1.6, len: 10.6, h: 4.3, cap: 75, acc: 2, price: 300, deck: true, style: 'recto', num: '305', seat: '#8f2f3a', seat2: '#6f222c' },
-  { id: 'rural', name: 'Rural clásico', info: '32 plazas, de morro, se agarra a la tierra', grip: 1.02, lean: 1.25, len: 9.6, h: 2.95, cap: 32, acc: 2.4, price: 200, nose: 1.75, base: 6.7, wr: .56, sill: 1.6, rake: .1, dirt: true, style: 'recto', num: '58', seat: '#8a5a34', seat2: '#6b4427' },
-  { id: 'autocar', name: 'Gran Turismo', info: '55 plazas, el más rápido: 110 km/h', grip: 1.04, lean: 1.1, len: 12, h: 3.5, cap: 55, acc: 2.5, top: 31, price: 380, sill: 1.85, rake: .62, solid: 1.3, wr: .52, style: 'diagonal', num: '820', seat: '#3b3f6b', seat2: '#2b2e52' },
+  { id: 'rural', name: 'Rural clásico', info: '32 plazas, de morro, se agarra a la tierra', grip: 1.02, lean: 1.25, len: 9.6, h: 2.95, cap: 32, acc: 2.4, price: 200, eye: 2.35, nose: 1.75, base: 6.7, wr: .56, sill: 1.6, rake: .1, dirt: true, style: 'recto', num: '58', seat: '#8a5a34', seat2: '#6b4427' },
+  { id: 'autocar', name: 'Gran Turismo', info: '55 plazas, el más rápido: 110 km/h', grip: 1.04, lean: 1.1, len: 12, h: 3.5, cap: 55, acc: 2.5, eye: 2.7, top: 31, price: 380, sill: 1.85, rake: .62, solid: 1.3, wr: .52, style: 'diagonal', num: '820', seat: '#3b3f6b', seat2: '#2b2e52' },
   { id: 'electrico', name: 'Eléctrico', info: '70 plazas, silencioso, sale disparado', grip: 1.08, lean: .75, len: 12, h: 3.05, cap: 70, acc: 3.4, price: 450, rake: .42, quiet: true, style: 'diagonal', num: '901', seat: '#2f8f7a', seat2: '#226b5b' },
   { id: 'articulado', name: 'Articulado 18', info: '120 plazas, dos cuerpos con fuelle', grip: .95, lean: 1.1, len: 10.4, h: 3, cap: 120, acc: 2.1, price: 600, tail: 7.1, axle: 4.7, rake: .2, num: '718' },
 ];
+/* Taller: cada autobús guarda sus mejoras; los adornos se compran una vez y sirven para todos */
+const PIEZAS = [['motor', 'Motor', 'más aceleración y velocidad', [80, 160, 280]], ['freno', 'Frenos', 'para en menos metros', [50, 110, 190]], ['ruedas', 'Neumáticos', 'más agarre, también en mojado', [60, 130, 220]], ['susp', 'Suspensión', 'se inclina y rebota menos', [40, 90, 160]]];
+const LLANTAS = [['De serie', 0], ['Deportivas', 60], ['Doradas', 120], ['Cromadas', 90]], NEONES = [['Sin neón', 0, ''], ['Azul', 80, '#1e90ff'], ['Verde', 80, '#1fe06a'], ['Morado', 80, '#a03cff'], ['Rojo', 80, '#ff2a30'], ['Ámbar', 80, '#ff9a1e']];
+const tuned = b => { const t = save.tune[b.id] || {}, m = t.motor || 0, f = t.freno || 0, r = t.ruedas || 0, s = t.susp || 0; return { ...b, acc: b.acc * (1 + .13 * m), top: (b.top || 25) + 1.4 * m, freno: 1 + .13 * f, grip: b.grip * (1 + .05 * r), mojado: 1 - .22 * r, lean: b.lean * (1 - .17 * s), susp: 1 - .18 * s, llanta: t.llanta || 0, neon: (NEONES[t.neon] || NEONES[0])[2] }; };
 const PAINTS = ['#d92b34', '#1b78c2', '#f2a51d', '#1c8a5c', '#f3f1ea', '#17909c', '#e2622b', '#2b3036'];
-const MOODS = {
-  dia:   { top: '#3f9fd8', low: '#cdeaf0', sun: '#fff3d6', si: 2.9, hemi: 1.7, ground: '#b9ab94', dir: [-45, 70, -35], fog: [120, 560] },
-  tarde: { top: '#5a6fb0', low: '#ffc39a', sun: '#ffb070', si: 2.8, hemi: 1.35, ground: '#a0807c', dir: [-70, 34, 30], fog: [100, 480] },
-  noche: { top: '#0b1430', low: '#2b3a5c', sun: '#8fa8e8', si: .9, hemi: 1.25, ground: '#33415c', dir: [40, 70, 30], fog: [70, 340], night: true },
-};
-
 /* ---------- Partida guardada ---------- */
 const KEY = 'ultima-parada-v1';
-const save = { money: 0, owned: ['urbano'], bus: 'urbano', paint: 0, stars: [0, 0, 0], assist: 1, mute: false, cam: 1, fov: 60, look: true, guide: false, st: {}, tier: {}, traf: 2, hour: 'dia', people: false, best: {}, zones: ['centro'] };
+const save = { money: 0, owned: ['urbano'], bus: 'urbano', paint: 0, stars: [0, 0, 0], assist: 1, mute: false, cam: 1, fov: 60, look: true, guide: false, st: {}, tier: {}, traf: 2, hour: 'dia', people: false, best: {}, zones: ['centro'], avanza: true, clima: 'cambia', tune: {}, extras: [] };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* sin almacenamiento */ }
 save.fov = clamp(Math.round(+save.fov / 5) * 5 || 60, 45, 90);
-FREE.mood = MOODS[save.hour] ? save.hour : 'dia'; if (!TRAFFIC[save.traf]) save.traf = 2;
+FREE.mood = HOURS.some(q => q[0] === save.hour) ? save.hour : 'dia'; if (!TRAFFIC[save.traf]) save.traf = 2;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* idem */ } };
 /* Siempre horizontal: si el móvil está en vertical (o con el giro bloqueado) se gira todo el juego 90° */
 const touch = matchMedia('(pointer:coarse)'); let rot = false, VW = 0, VH = 0;
@@ -94,22 +93,24 @@ function tone(freq, dur, vol = .15, type = 'sine', when = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g).connect(master); o.start(t); o.stop(t + dur);
 }
-function hiss(dur, vol = .2, cut = 2500) {
+function hiss(dur, vol = .2, cut = 2500, when = 0) {
   if (!ac) return;
   const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = cut; g.gain.value = vol;
-  s.connect(f).connect(g).connect(master); s.start();
+  s.connect(f).connect(g).connect(master); s.start(ac.currentTime + when);
 }
 function hush() { if (ac) for (const g of [engGain, road, tyre, wet]) g.gain.setTargetAtTime(0, ac.currentTime, .06); }
 function thud(p) { hiss(.35, clamp(p, .15, 1), 170); tone(70, .3, clamp(p * .5, .1, .45), 'triangle'); if (p > .5) hiss(.5, .3 * p, 2600); }
 function driveSound(gas) {
   if (!ac) return; const t = ac.currentTime, set = (g, v) => g.gain.setTargetAtTime(v, t, .07), v = Math.abs(bus.v), q = bus.spec.quiet ? .45 : 1, f = bus.spec.quiet ? 90 + v * 17 : 26 + bus.rpm * 66;
   engine.frequency.setTargetAtTime(f, t, .05); engine2.frequency.setTargetAtTime(f / 2, t, .05); engCut.frequency.setTargetAtTime(170 + bus.rpm * 330 + bus.thr * 360, t, .06);
-  set(engGain, (.08 + bus.thr * .1) * q); set(road, Math.min(.34, v * v * .0007) + (run.curb && v > 1 ? .22 : 0)); set(tyre, clamp((run.skid - .6) * .16, 0, mood.night ? .12 : .34)); set(wet, mood.night ? .035 : 0);
+  set(engGain, (.08 + bus.thr * .1) * q); set(road, Math.min(.34, v * v * .0007) + (run.curb && v > 1 ? .22 : 0)); set(tyre, clamp((run.skid - .6) * .16, 0, lerp(.34, .12, mood.wet))); set(wet, mood.lluvia * .055);
 }
-const horn = () => { tone(311, .5, .16, 'square'); tone(392, .5, .16, 'square'); };
+const BOCINAS = [['De serie', 0, () => { tone(311, .5, .16, 'square'); tone(392, .5, .16, 'square'); }], ['Camión', 40, () => { for (const f of [147, 185, 220]) tone(f, .9, .15, 'sawtooth'); }], ['Barco', 60, () => { for (const f of [82, 123, 164]) tone(f, 1.7, .2, 'sawtooth'); }], ['Tren', 60, () => { for (const t of [0, .55]) for (const f of [277, 330, 415, 494]) tone(f, t ? 1 : .4, .09, 'square', t); }], ['Cucaracha', 90, () => [[262, 0], [262, .13], [262, .26], [349, .39], [440, .72], [262, 1.05], [262, 1.18], [262, 1.31], [349, 1.44], [440, 1.77]].forEach(([f, t]) => tone(f * 1.5, .17, .15, 'square', t))]];
+const tuneOf = () => save.tune[save.bus] = save.tune[save.bus] || {};
+const horn = () => (BOCINAS[tuneOf().bocina] || BOCINAS[0])[2]();
 
 /* ---------- Escena ---------- */
 let renderer;
@@ -131,7 +132,7 @@ scene.fog = new THREE.Fog('#fff', 90, 330);
 const FARS = [];
 /* Una vez en la tarjeta gráfica, la geometría fija no hace falta también en memoria */
 function frugal(g) { g.computeBoundingSphere(); for (const k in g.attributes) g.attributes[k].onUpload(function () { this.array = null; }); return g; }
-function hideFar() { const x = camera.position.x, z = camera.position.z; for (const [m, a, b, f] of FARS) m.visible = (a - x) ** 2 + (b - z) ** 2 < f * f; }
+function hideFar() { const x = camera.position.x, z = camera.position.z; for (const [m, a, b, f] of FARS) m.visible = (a - x) ** 2 + (b - z) ** 2 < Math.min(f, scene.fog.far + 130) ** 2; }
 /* Constructor de geometría fusionada: toda la ciudad en pocas llamadas de dibujo */
 class Merge {
   constructor(hug = false) { this.p = []; this.n = []; this.c = []; this.u = []; this.y0 = hug ? null : 0; }   // hug: cada pieza se apoya en el relieve
@@ -204,7 +205,7 @@ class Merge {
 }
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const BALL = new THREE.IcosahedronGeometry(1, 1), POLE = new THREE.CylinderGeometry(1, 1, 1, 7);
-const vmat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const vmat = new THREE.MeshLambertMaterial({ vertexColors: true }), groundMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 38, specular: '#000' });
 
 function canvasTex(w, h, draw, repeat = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -347,7 +348,7 @@ function buildCity() {
   solid.add(new THREE.CylinderGeometry(1.4, 1.4, 2.4, 8), '#ffe9a0', fx, 29.7, fz); solid.add(new THREE.ConeGeometry(2.2, 2, 8), '#d92b34', fx, 32, fz);
   const tx = canvasTex(128, 256, g => { g.fillStyle = '#f1efe8'; g.font = '800 72px "Barlow Condensed","Arial Narrow",Arial'; g.textAlign = 'center'; g.scale(1, 3); g.fillText('BUS', 64, 70, 120); }, false);
   Paisaje.build({ ground, solid, fac, shops, fits, place, building, palm, tree, about, parks });
-  scene.add(ground.tiles(vmat), solid.tiles(vmat, true), busText.tiles(new THREE.MeshLambertMaterial({ map: tx, transparent: true, depthWrite: false }), false, true, 160, 150));
+  scene.add(ground.tiles(groundMat), solid.tiles(vmat, true), busText.tiles(new THREE.MeshLambertMaterial({ map: tx, transparent: true, depthWrite: false }), false, true, 160, 150));
   fac.forEach((f, k) => scene.add(f.tiles(facadeMats[k], true)));
   const sm = shops.tiles(shopMat, true); scene.add(sm);
   const gt = canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,205,120,.6)'); r.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }, false);
@@ -363,21 +364,18 @@ const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: t
 const clouds = new THREE.Group(); scene.add(clouds);
 { const m = new THREE.MeshBasicMaterial({ color: '#fff', fog: false, transparent: true, opacity: .85 });
   for (let k = 0; k < 9; k++) { const c = new Merge(), a = k * .7; for (let b = 0; b < 4; b++) c.add(BALL, '#fff', (b - 1.5) * 17, rnd() * 5, 0, 0, 17 - Math.abs(b - 1.5) * 4, 7, 9); const o = c.mesh(m, false, false); o.position.set(Math.cos(a) * 470, 120 + rnd() * 90, Math.sin(a) * 470); o.lookAt(0, o.position.y, 0); clouds.add(o); } clouds.userData.m = m; }
-const RAIN = 500, rainGeo = new THREE.BufferGeometry(); { const a = []; for (let i = 0; i < RAIN; i++) { const x = (Math.random() - .5) * 40, y = Math.random() * 20, z = (Math.random() - .5) * 40; a.push(x, y, z, x + .06, y + .7, z); } rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); }
-const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#a9c3e6', transparent: true, opacity: .45 })); rain.frustumCulled = false; nightOnly.push(rain); scene.add(rain);
+const RAIN = 900, rainGeo = new THREE.BufferGeometry(); { const a = []; for (let i = 0; i < RAIN; i++) { const x = (Math.random() - .5) * 40, y = Math.random() * 20, z = (Math.random() - .5) * 40; a.push(x, y, z, x + .08, y + 1.05, z); } rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); }
+const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#a9c3e6', transparent: true, opacity: .45 })); rain.frustumCulled = false; scene.add(rain);
 
-let mood;
-function setMood(name) {
-  mood = MOODS[name]; Cabina.setMood(mood);
-  const top = new THREE.Color(mood.top), low = new THREE.Color(mood.low), c = new THREE.Color(), p = skyGeo.attributes.position, col = skyGeo.attributes.color;
-  for (let i = 0; i < p.count; i++) { c.lerpColors(low, top, clamp(p.getY(i) / 330, 0, 1)); col.setXYZ(i, c.r, c.g, c.b); }
-  col.needsUpdate = true;
-  scene.fog.color.copy(low); [scene.fog.near, scene.fog.far] = mood.fog; hemi.color.copy(low).lerp(new THREE.Color('#fff'), .4); hemi.groundColor.set(mood.ground); hemi.intensity = mood.hemi;
-  sun.color.set(mood.sun); sun.intensity = mood.si;
-  facadeMats.forEach(m => m.emissive.set(mood.night ? '#ffffff' : name === 'tarde' ? '#554433' : '#000000'));
-  nightOnly.forEach(o => o.visible = !!mood.night);
-  clouds.userData.m.color.set(mood.night ? '#26324f' : name === 'tarde' ? '#ffd9bd' : '#ffffff');
-  sea.material.color.set(mood.night ? '#122a48' : name === 'tarde' ? '#6d86ac' : '#2b9fc0');
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const Cielo = crearCielo({ scene, sun, hemi, sky, skyGeo, clouds, sea, rain, rainMax: RAIN, facadeMats, glow: nightOnly[0], groundMat, clamp, lerp, calm, trueno: t => { hiss(2.4, .3, 240, t); tone(48, 1.8, .22, 'triangle', t); } });
+const mood = Cielo.M;
+function setMood(name, wx) { Cielo.poner(horaDe(name), wx); Cabina.setMood(mood); }
+const reloj = () => { const h = mood.horaH; return Math.floor(h) + ':' + String(Math.floor(h % 1 * 60 / 5) * 5).padStart(2, '0'); };
+const AVISOS = { lluvia: 'Empieza a llover: la calzada resbala', tormenta: 'Se acerca una tormenta', niebla: 'Entra la niebla', despejado: 'El cielo se despeja' }; let skyT = 0;
+function vivirCielo(dt) {
+  const n = Cielo.paso(dt, save.avanza, run.line.free ? save.clima : run.line.wx || 'sol'); if (n && AVISOS[n] && run.line.free) say(AVISOS[n], false, 2.6);
+  if ((skyT -= dt) < 0) { skyT = .12; Cielo.aplicar(); Cabina.setMood(mood); }
 }
 
 /* ---------- Semáforos ---------- */
@@ -519,7 +517,8 @@ const glass = new THREE.MeshPhongMaterial({ color: '#1f3841', specular: '#9fc4d0
 const mirrorMat = new THREE.MeshPhongMaterial({ color: '#a9c7d2', specular: '#fff', shininess: 90 });
 const spot = new THREE.SpotLight('#fff0cc', 110, 46, .62, .6, 1.5); busG.add(spot, spot.target);
 const Autobuses = crearAutobuses({ Merge, BALL, canvasTex });
-let wheels = [], doors = [], model = null, trailer = null, signTex, bodyMat = new THREE.MeshPhongMaterial({ shininess: 70, specular: '#777' });
+const neonTex = canvasTex(64, 128, (c, w, h) => { const d = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = Math.min(1, Math.min(x, w - 1 - x) / 20), b = Math.min(1, Math.min(y, h - 1 - y) / 16), v = 255 * (a * a * (3 - 2 * a)) * (b * b * (3 - 2 * b)), k = (y * w + x) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = v; d.data[k + 3] = 255; } c.putImageData(d, 0, 0); }, false);
+let neon = null, wheels = [], doors = [], model = null, trailer = null, signTex, bodyMat = new THREE.MeshPhongMaterial({ shininess: 70, specular: '#777' });
 const lunas = new THREE.MeshPhongMaterial({ color: '#16282f', specular: '#cfe6ee', shininess: 110, transparent: true, opacity: .52, depthWrite: false, emissive: '#000' });
 const wipe = o => o.traverse(q => { if (q.geometry && q.geometry !== Autobuses.BOXG) q.geometry.dispose(); if (q.material && q.material.map) { q.material.map.dispose(); q.material.dispose(); } });
 function buildBus(spec, paint, sign) {
@@ -529,6 +528,8 @@ function buildBus(spec, paint, sign) {
   tilt.add(model.G); trailer = model.tail; if (trailer) scene.add(trailer); doors = model.doors; signTex = model.signTex; wheels = model.wheels;
   for (const z of [model.wl, -model.wl]) for (const x of [-1.06, 1.06]) model.wheel(busG, x, z, z > 0);
   bus.base = 2 * model.wl; bus.ax = null; bus.tr = bus.h;
+  Cabina.vestir(spec, bodyMat.color); if (neon) neon.forEach(m => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); }); neon = null;
+  if (spec.neon) { neon = []; const luz = (P, z0, z1) => { const g = new THREE.PlaneGeometry(5.4, z1 - z0 + 2.6).rotateX(-Math.PI / 2), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: neonTex, color: spec.neon, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.position.set(0, .07, (z0 + z1) / 2); P.add(m); neon.push(m); const t = new THREE.Mesh(new THREE.BoxGeometry(2.3, .05, z1 - z0 - .6), new THREE.MeshBasicMaterial({ color: spec.neon, transparent: true })); t.position.set(0, .31, (z0 + z1) / 2); P.add(t); neon.push(t); }; luz(busG, -spec.len / 2, spec.len / 2); if (trailer) luz(trailer, -spec.tail, -.3); }
   spot.position.set(0, 1.2, spec.len / 2 + .3); spot.target.position.set(0, -.5, spec.len / 2 + 16);
 }
 /* Remolque del articulado: su eje sigue a la articulación sin resbalar, como en uno de verdad */
@@ -560,7 +561,7 @@ function drawBus(dt) {
   for (const d of doors) { d.g.position.z = d.z + d.q * .5 * bus.door; d.g.position.x = -1.29 - Math.min(1, bus.door * 4) * .08; }
   brakeMat.color.set(input.brake > .05 || input.hand > 0 && run.line.free || run.state !== 'drive' ? '#ff2a20' : '#7a1712');
   const on = clock % .8 < .4; blinkMat[0].color.set(on && run.blink === 'left' ? '#ffb020' : '#7c4a12'); blinkMat[1].color.set(on && run.blink === 'right' ? '#ffb020' : '#7c4a12');
-  spot.visible = !!mood.night; glass.emissive.set(mood.night ? '#6b5a30' : '#000000'); lunas.emissive.set(mood.night ? '#a8873c' : '#000000');
+  spot.intensity = 110 * mood.luces; glass.emissive.set('#6b5a30').multiplyScalar(mood.luces); lunas.emissive.set('#a8873c').multiplyScalar(mood.luces); if (neon) neon.forEach(m => { m.material.opacity = lerp(.4, 1, mood.dark); });
 }
 
 /* ---------- Objetos que se pueden derribar (modo libre) ---------- */
@@ -718,8 +719,8 @@ function fine(eu, text, pts) { if (run.line.free) return; run.fines += eu; hurt(
 function start(line) {
   bankKm();
   initAudio();
-  const spec = BUSES.find(b => b.id === save.bus) || BUSES[0];
-  setMood(line.mood); buildBus(spec, save.paint, line.tour ? line.n + ' ' + line.name : line.free ? line.name : line.n + ' ' + line.names[line.names.length - 1]); if (line.free && !line.tour) buildFree(); else buildRoute(line);
+  const spec = tuned(BUSES.find(b => b.id === save.bus) || BUSES[0]);
+  setMood(line.mood, line.free ? Cielo.FIJO[save.clima] || line.wx : line.wx); buildBus(spec, save.paint, line.tour ? line.n + ' ' + line.name : line.free ? line.name : line.n + ' ' + line.names[line.names.length - 1]); if (line.free && !line.tour) buildFree(); else buildRoute(line);
   const D = between('E', 'F'), p = line.free && !line.tour ? pose(D, trimA(D) + 12, BUS_LANE) : route.pts[4], q = line.free && !line.tour ? pose(D, trimA(D) + 13, BUS_LANE) : route.pts[5];
   Object.assign(bus, { x: p.x, z: p.z, h: Math.atan2(q.x - p.x, q.z - p.z), v: 0, steer: 0, door: 0, roll: 0, pitch: 0, ...STILL }); walkers.forEach(w => putWalker(w, 0)); run.zone = '';
   Object.assign(run, { state: 'drive', line, t: 0, stop: 0, idx: 4, pax: 0, sat: 100, fares: 0, bonus: 0, fines: 0, rev: false, doorsOpen: false, exiting: [], boarded: 0, onTime: 0, hitT: 0, node: null, D: null, speedT: 0, tick: 0, off: 0, blink: '', pullout: 0, curb: false, km: 0, kmNew: 0, won: 0, limit: 50, toured: false, drift: 0, combo: 0, comboT: 0, skid: 0, latA: 0, topple: 0, toppleT: 0, perf: 0, tip: 0, turn: null, light: '' });
@@ -734,7 +735,7 @@ function toMenu() { bankKm(); run.state = 'menu'; $('hud').hidden = true; $('dia
 function showroom() {
   Object.values(KIND).forEach(m => m.visible = false); marks.count = 0;
   run.line = LINES[0];
-  setMood('dia'); buildBus(BUSES.find(b => b.id === save.bus) || BUSES[0], save.paint, 'Última Parada'); buildRoute(LINES[0]);
+  setMood(tab === 'shop' ? 'noche' : 'dia'); buildBus(tuned(BUSES.find(b => b.id === save.bus) || BUSES[0]), save.paint, 'Última Parada'); buildRoute(LINES[0]);
   const s = route.stops[4]; Object.assign(bus, { x: s.x, z: s.z, h: s.h, v: 0, steer: 0, door: 0, roll: 0, pitch: 0, ...STILL }); run.exiting = []; spawnCars(); run.blink = '';
 }
 /* Alineación con la parada actual */
@@ -854,7 +855,7 @@ function step(dt) {
   clock += dt;
   moveWalkers(dt);
   if (run.state !== 'drive') { moveCars(dt); return; }
-  run.t += dt; run.hitT -= dt; run.thudT = (run.thudT || 0) - dt;
+  vivirCielo(dt); run.t += dt; run.hitT -= dt; run.thudT = (run.thudT || 0) - dt;
   const K = input.keys, gas = Math.max(input.gas, K.up ? 1 : 0), brk = Math.max(input.brake, K.down ? 1 : 0);
   run.brk = lerp(run.brk || 0, brk, Math.min(1, dt * 3.2)); if (!brk) run.brk = 0;      // freno progresivo
   const ks = (K.right ? 1 : 0) - (K.left ? 1 : 0); input.steer = lerp(input.steer, clamp(input.wheel + ks, -1, 1), Math.min(1, dt * (ks ? 4 : 14)));
@@ -870,8 +871,8 @@ function step(dt) {
   if (gas && !locked) acc += dir * spec.acc * (free ? 1.6 : 1) * Math.max(0, bus.thr - Math.pow(Math.abs(bus.v) / vmax, 2)) * (bus.shift > 0 ? .3 : 1);
   if (gas && locked && msgT <= 0 && run.t - (run.lockMsg || -9) > 3) { run.lockMsg = run.t; say('Cierra las puertas para arrancar', true); }
   bus.v += acc * dt;
-  const grip = (mood.night ? 5.4 : 7.6) * (spec.grip || 1) * (run.curb ? spec.dirt ? .97 : .8 : 1); run.grip = grip;
-  const drag = (acc ? .05 : .55) + run.brk * (mood.night ? 4.6 : free ? 6.4 : 5.2) + (hand ? 1.6 : 0) + (locked ? 4 : 0) + (run.curb ? spec.dirt ? .25 : 1 : 0);
+  const grip = (7.6 - 2.2 * mood.wet * (spec.mojado || 1)) * (spec.grip || 1) * (run.curb ? spec.dirt ? .97 : .8 : 1); run.grip = grip;
+  const drag = (acc ? .05 : .55) + run.brk * lerp(free ? 6.4 : 5.2, 4.6, mood.wet * (spec.mojado || 1)) * (spec.freno || 1) + (hand ? 1.6 : 0) + (locked ? 4 : 0) + (run.curb ? spec.dirt ? .25 : 1 : 0);
   // Cuestas: frenan al subir y empujan al bajar. Parado y sin gas, el autobús no se va
   settle(); const pull = 6.4 * Math.sin(bus.up); if (Math.abs(bus.v) > .35 || acc) bus.v -= pull * dt; if (!acc && Math.abs(bus.v) < .35) bus.v = 0;
   bus.v -= Math.sign(bus.v) * Math.min(Math.abs(bus.v), drag * dt);
@@ -902,10 +903,10 @@ function step(dt) {
   if (a * Math.sign(v0) < -4.5 && Math.abs(v0) > 2) { hurt(9 * dt); if (run.hitT < 0) { run.hitT = 1.5; nag('Frenazo: frena con más suavidad', 1.4); } }
   if (Math.abs(latA) > 3.1) { hurt((Math.abs(latA) - 2.6) * 6 * dt); if (run.hitT < 0) { run.hitT = 1.5; nag('Curva demasiado rápida', 1.4); } }
   // Suspensión: la carrocería cabecea y se inclina con muelle y amortiguador
-  const lean = spec.lean || 1, pT = clamp(-a * .0075, -.045, .05), rT = clamp(-latA * .0135 * lean, -.1 * lean, .1 * lean);
+  const lean = spec.lean || 1, pT = clamp(-a * .0075 * (spec.susp || 1), -.045, .05), rT = clamp(-latA * .0135 * lean, -.1 * lean, .1 * lean);
   bus.pitchV += ((pT - bus.pitch) * 55 - bus.pitchV * 8) * dt; bus.rollV += ((rT - bus.roll) * 42 - bus.rollV * 6) * dt; bus.vy += (-bus.y * 130 - bus.vy * 9) * dt;
   bus.pitch = clamp(bus.pitch + bus.pitchV * dt, -.09, .09); bus.roll = clamp(bus.roll + bus.rollV * dt, -.14, .14); bus.y = clamp(bus.y + bus.vy * dt, -.14, .16);
-  const climb = Math.tan(bus.up) * bus.v; bus.vy = clamp(bus.vy - clamp((climb - bus.climb) * .5, -.12, .12), -2, 2); bus.climb = climb;
+  const climb = Math.tan(bus.up) * bus.v; bus.vy = clamp(bus.vy - clamp((climb - bus.climb) * .5, -.12, .12), -2, 2); bus.climb = climb; if (spec.susp) { bus.vy *= 1 - (1 - spec.susp) * 3 * dt; bus.rollV *= 1 - (1 - spec.susp) * 3 * dt; }
   bus.door = clamp(bus.door + (run.doorsOpen ? 1 : -1) * dt * 1.8, 0, 1);
   collide(); haul(dt);
   // Bordillo
@@ -988,32 +989,44 @@ function pause() {
   if (run.state !== 'drive') return; run.state = 'pause'; release(); hush();
   const resume = () => { run.state = 'drive'; $('dialog').hidden = true; };
   const mute = () => ['Sonido: ' + (save.mute ? 'apagado' : 'encendido'), () => { save.mute = !save.mute; store(); if (master) master.gain.value = save.mute ? 0 : 1; show(); }];
-  const hour = () => ['Hora: ' + HOURS.find(q => q[0] === FREE.mood)[1].toLowerCase(), () => { FREE.mood = HOURS[(HOURS.findIndex(q => q[0] === FREE.mood) + 1) % 3][0]; save.hour = FREE.mood; store(); setMood(FREE.mood); show(); }];
+  const hour = () => ['Hora: ' + reloj(), () => { const h = mood.horaH, q = HOURS.find(o => o[3] > h + .2) || HOURS[0]; mood.horaH = q[3]; Cielo.aplicar(); Cabina.setMood(mood); show(); }];
   const traf = () => ['Tráfico: ' + TRAFFIC[save.traf][0], () => { save.traf = (save.traf + 1) % 3; store(); spawnCars(); show(); }];
-  const show = () => run.line.free ? dialog('Pausa', '<p>Para derrapar, gira y toca el freno de mano. Encadena derrapes, roces y derribos para multiplicar el dinero.</p><div class="live">' + viewOpts() + '</div>', [['Seguir', resume], ['Volver a la calzada', () => { recenter(); resume(); }], hour(), traf(), mute(), ['Volver al menú', toMenu]]) : dialog('Pausa', '<p>Cuanto más arriba pongas el dedo en un pedal, más lo pisas. El volante da vuelta y media a cada lado. Párate dentro del recuadro, abre puertas y espera a que suban todos. Si te atascas, pulsa D para poner marcha atrás.</p><div class="live">' + viewOpts() + '</div>', [['Seguir', resume], mute(), ['Empezar de nuevo', () => start(run.line)], ['Abandonar el trayecto', toMenu]]);
+  const show = () => run.line.free ? dialog('Pausa', '<p>Para derrapar, gira y toca el freno de mano. Encadena derrapes, roces y derribos para multiplicar el dinero.</p><div class="live">' + skyOpts() + viewOpts() + '</div>', [['Seguir', resume], ['Volver a la calzada', () => { recenter(); resume(); }], hour(), traf(), mute(), ['Volver al menú', toMenu]]) : dialog('Pausa', '<p>Cuanto más arriba pongas el dedo en un pedal, más lo pisas. El volante da vuelta y media a cada lado. Párate dentro del recuadro, abre puertas y espera a que suban todos. Si te atascas, pulsa D para poner marcha atrás.</p><div class="live">' + viewOpts() + '</div>', [['Seguir', resume], mute(), ['Empezar de nuevo', () => start(run.line)], ['Abandonar el trayecto', toMenu]]);
   show();
 }
+const skyOpts = () => { const seg = (k, v, o) => `<div class="seg">${o.map(([id, t]) => `<button data-${k}="${id}" class="${v === id ? 'on' : ''}">${t}</button>`).join('')}</div>`; return `<div class="opt"><span>El día avanza</span>${seg('avanza', save.avanza ? '1' : '', [['1', 'Sí'], ['', 'No']])}</div><div class="opt"><span>Clima</span>${seg('clima', save.clima, [['cambia', 'Cambia'], ['sol', 'Sol'], ['lluvia', 'Lluvia'], ['niebla', 'Niebla']])}</div>`; };
 const viewOpts = () => `<div class="opt"><span>Campo de visión</span><div class="seg"><button data-fov="-5" aria-label="Reducir campo de visión" ${save.fov <= 45 ? 'disabled' : ''}>−</button><b>${save.fov}°</b><button data-fov="5" aria-label="Ampliar campo de visión" ${save.fov >= 90 ? 'disabled' : ''}>+</button></div></div><div class="opt"><span>Girar la vista con el volante</span><div class="seg"><button data-look="1" class="${save.look ? 'on' : ''}">Sí</button><button data-look="" class="${save.look ? '' : 'on'}">No</button></div></div>`;
-for (const id of ['viewOpts', 'dBody']) $(id).addEventListener('click', e => {
+for (const id of ['viewOpts', 'dBody', 'skyOpts']) $(id).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.fov) save.fov = clamp(save.fov + +b.dataset.fov, 45, 90); else if (b.dataset.look !== undefined) save.look = !!b.dataset.look; else return;
-  store(); setView(); $('viewOpts').innerHTML = viewOpts(); const live = $('dBody').querySelector('.live'); if (live) live.innerHTML = viewOpts();
+  if (b.dataset.fov) save.fov = clamp(save.fov + +b.dataset.fov, 45, 90); else if (b.dataset.look !== undefined) save.look = !!b.dataset.look; else if (b.dataset.avanza !== undefined) save.avanza = !!b.dataset.avanza; else if (b.dataset.clima) save.clima = b.dataset.clima; else return;
+  store(); setView(); $('viewOpts').innerHTML = viewOpts(); $('skyOpts').innerHTML = skyOpts(); const live = $('dBody').querySelector('.live'); if (live) live.innerHTML = (run.line.free ? skyOpts() : '') + viewOpts();
 });
-let tab = 'free';
+function renderShop() {
+  const t = tuneOf(), b = BUSES.find(q => q.id === save.bus), chips = (kind, list, cur, dot) => `<div class="chips">${list.map((o, k) => { const own = !o[1] || save.extras.includes(kind + k); return `<button data-x="${kind}" data-k="${k}" class="${cur === k ? 'on' : ''}" ${!own && save.money < o[1] ? 'disabled' : ''}>${dot && o[2] ? `<i style="background:${o[2]}"></i>` : ''}${o[0]}${own ? '' : `<small>${o[1]} €</small>`}</button>`; }).join('')}</div>`;
+  $('shop').innerHTML = `<h3>${b.name}</h3>` + PIEZAS.map(([id, name, info, pr]) => { const n = t[id] || 0, c = pr[n]; return `<div class="bus"><span class="grow">${name}<small>${info}</small><i class="pips" role="img" aria-label="Nivel ${n} de 3">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</i></span><button data-up="${id}" ${!c || save.money < c ? 'disabled' : ''}>${!c ? 'Al máximo' : (save.money < c ? 'Cuesta ' : 'Mejorar, ') + c + ' €'}</button></div>`; }).join('') + `<h3>Llantas</h3>${chips('llanta', LLANTAS, t.llanta || 0)}<h3>Neón bajo el autobús</h3>${chips('neon', NEONES, t.neon || 0, true)}<h3>Bocina</h3>${chips('bocina', BOCINAS, t.bocina || 0)}`;
+}
 function renderMenu() {
   $('money').textContent = eur(save.money); $('tabLines').className = tab === 'lines' ? 'on' : ''; $('tabGarage').className = tab === 'garage' ? 'on' : ''; $('lines').hidden = tab !== 'lines'; $('tabFree').className = tab === 'free' ? 'on' : ''; $('free').hidden = tab !== 'free'; $('garage').hidden = tab !== 'garage'; $('tabGoals').className = tab === 'goals' ? 'on' : ''; $('goals').hidden = tab !== 'goals';
   $('goals').innerHTML = GOALS.map(goalOf).map(g => `<div class="goal"><span class="grow">${g.text}<small>Nivel ${g.level}: ${num(Math.floor(g.have * 10) / 10)} de ${g.need}</small><i class="bar"><i style="width:${Math.min(100, g.have / g.need * 100)}%"></i></i></span><b>${g.prize} €</b></div>`).join('');
   const kms = l => { let d = 0; for (let k = 0; k < l.path.length - 1; k++) d += between(l.path[k], l.path[k + 1]).len; return num(d / 1000) + ' km'; };
   $('lines').innerHTML = `<div class="opt"><span>Modo</span><div class="seg"><button data-people="" class="${save.people ? '' : 'on'}">Solo conducir</button><button data-people="1" class="${save.people ? 'on' : ''}">Con viajeros</button></div></div>` + [['Urbanas', false], ['Rurales', true]].map(([t, ru]) => `<h3>${t}</h3>` + LINES.map((l, k) => !!l.rural !== ru ? '' : `<button class="line" data-k="${k}"><b class="num" style="background:${l.color}">${l.n}</b><span class="grow">${l.name}<small>${kms(l)}, ${l.info}</small></span>${save.people ? save.stars[k] ? starsHtml(save.stars[k]) : '<span class="go">Conducir</span>' : save.best[l.n] ? `<span class="go">${mmss(save.best[l.n])}</span>` : '<span class="go">Conducir</span>'}</button>`).join('')).join('');
   $('garage').innerHTML = BUSES.map((b, k) => { const own = save.owned.includes(b.id), cur = save.bus === b.id; return `<div class="bus"><span class="grow">${b.name}<small>${b.info}</small></span><button data-k="${k}" ${cur || (!own && save.money < b.price) ? 'disabled' : ''}>${cur ? 'En uso' : own ? 'Usar' : (save.money < b.price ? 'Cuesta ' : 'Comprar, ') + b.price + ' €'}</button></div>`; }).join('') + `<div class="paint"><span class="grow">Pintura</span>${PAINTS.map((c, k) => `<button data-p="${k}" class="${k === save.paint ? 'on' : ''}" style="background:${c}" aria-label="Color ${k + 1}"></button>`).join('')}</div>`;
-  $('viewOpts').innerHTML = viewOpts();
+  $('viewOpts').innerHTML = viewOpts(); $('skyOpts').innerHTML = skyOpts(); $('tabShop').className = tab === 'shop' ? 'on' : ''; $('shop').hidden = tab !== 'shop'; if (tab === 'shop') renderShop();
   $('hours').innerHTML = HOURS.map(([id, t, c]) => `<button class="line" data-h="${id}"><b class="num" style="background:${c}"></b><span class="grow">${t}</span><span class="go">Conducir</span></button>`).join('');
   $('assist').innerHTML = ['Ninguna', 'Carril', 'Total'].map((t, k) => `<button data-k="${k}" class="${k === save.assist ? 'on' : ''}">${t}</button>`).join('');
 }
-$('tabLines').onclick = () => { tab = 'lines'; renderMenu(); }; $('tabGarage').onclick = () => { tab = 'garage'; renderMenu(); };
-$('tabGoals').onclick = () => { tab = 'goals'; renderMenu(); };
+const day = () => { if (mood.night) showroom(); };
+$('tabLines').onclick = () => { tab = 'lines'; day(); renderMenu(); }; $('tabGarage').onclick = () => { tab = 'garage'; day(); renderMenu(); };
+$('tabGoals').onclick = () => { tab = 'goals'; day(); renderMenu(); };
+$('tabShop').onclick = () => { tab = 'shop'; showroom(); renderMenu(); };
+$('shop').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const t = tuneOf(), pay = c => { if (save.money < c) return false; save.money -= c; return true; }; initAudio();
+  if (b.dataset.up) { const p = PIEZAS.find(q => q[0] === b.dataset.up), n = t[p[0]] || 0; if (n > 2 || !pay(p[3][n])) return; t[p[0]] = n + 1; hiss(.18, .2, 2600); tone(880, .12, .12, 'triangle', .12); }
+  else { const kind = b.dataset.x, k = +b.dataset.k, id = kind + k, c = { llanta: LLANTAS, neon: NEONES, bocina: BOCINAS }[kind][k][1]; if (c && !save.extras.includes(id)) { if (!pay(c)) return; save.extras.push(id); } t[kind] = k; if (kind === 'bocina') horn(); }
+  store(); if (b.dataset.x !== 'bocina') showroom(); renderMenu();
+};
 $('skip').onclick = () => { save.guide = true; store(); guide(); };
-$('tabFree').onclick = () => { tab = 'free'; renderMenu(); };
+$('tabFree').onclick = () => { tab = 'free'; day(); renderMenu(); };
 $('hours').onclick = e => { const b = e.target.closest('button'); if (b) { FREE.mood = save.hour = b.dataset.h; store(); goFull(); start(FREE); } };
 $('lines').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.people !== undefined) { save.people = !!b.dataset.people; store(); renderMenu(); return; } goFull(); const l = LINES[+b.dataset.k]; start(save.people ? l : tourOf(l)); };
 $('garage').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.p) save.paint = +b.dataset.p; else { const s = BUSES[+b.dataset.k]; if (!save.owned.includes(s.id)) { if (save.money < s.price) return; save.money -= s.price; save.owned.push(s.id); } save.bus = s.id; } store(); showroom(); renderMenu(); };
@@ -1065,7 +1078,7 @@ const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2
 function drawHud() { if (run.line.free) freeHud(); else lineHud(); drawMap(); }
 function freeHud() {
   const q = locate(bus.x, bus.z, bus.h), k = Math.round(Math.abs(bus.v) * 3.6); if (q && !run.node) { set('stopName', q.D.e.name || STREETS[q.D.e.way]); const z = Paisaje.ZONES[q.D.e.zone]; if (z && run.zone !== q.D.e.zone && q.d < 40) arrive(q.D.e.zone, z); }
-  const tour = run.line.tour && !run.toured, togo = tour ? route.len - route.pts[run.idx].s : 0; set('stopDist', tour ? `Faltan ${togo > 950 ? num(togo / 1000) + ' km' : Math.round(togo / 10) * 10 + ' m'}` : eur(run.won) + ' ganados'); $('stopTime').className = ''; set('stopTime', tour ? mmss(run.t) : run.km.toFixed(1).replace('.', ',') + ' km'); $('park').hidden = true;
+  const tour = run.line.tour && !run.toured, togo = tour ? route.len - route.pts[run.idx].s : 0; set('stopDist', tour ? `Faltan ${togo > 950 ? num(togo / 1000) + ' km' : Math.round(togo / 10) * 10 + ' m'}` : eur(run.won) + ' ganados'); $('stopTime').className = ''; set('stopTime', tour ? mmss(run.t) : run.km.toFixed(1).replace('.', ',') + ' km · ' + reloj()); $('park').hidden = true;
   const tn = tour && route.turns.find(q => q.s > route.pts[run.idx].s - 4 && q.s - route.pts[run.idx].s < 160); $('turn').style.visibility = tn ? 'visible' : 'hidden'; if (tn) { $('turn').className = tn.dir; set('turnDist', Math.max(0, Math.round((tn.s - route.pts[run.idx].s) / 5) * 5) + ' m'); }
   $('racha').hidden = !(run.combo > 0); if (run.combo > 0) { set('rachaN', '×' + run.combo); $('rachaBar').style.width = clamp(run.comboT / 7 * 100, 0, 100) + '%'; }
   set('kmh', '' + k); $('speed').className = ''; $('light').className = run.light; set('gear', run.rev ? 'R' : 'D'); $('gear').className = run.rev ? 'rev' : '';
@@ -1141,7 +1154,7 @@ function drawChevrons() {
 }
 
 /* ---------- Cámara y bucle ---------- */
-let camInit = false, camH = 0, camY = 0; const look = new THREE.Vector3(), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let camInit = false, camH = 0, camY = 0; const look = new THREE.Vector3();
 function moveCam(dt) {
   const L = bus.spec.len, tall = VW < VH; let fov = tall ? 68 : 52;
   if (run.state === 'menu') {
@@ -1159,8 +1172,8 @@ function moveCam(dt) {
     const v = Math.abs(bus.v), hum = calm ? 0 : Math.sin(clock * 31) * Math.sin(clock * 17.3) * (v * .0005 + (run.curb ? Math.min(.02, v * .004) : 0)), rush = calm ? 0 : clamp((v - 9) / 16, 0, 1) * 9;   // sensación de velocidad
     if (run.cam !== 1) fov += rush;
     if (run.cam === 1) {   // ojo del conductor, sentado a la izquierda
-      const fx = Math.sin(bus.h), fz = Math.cos(bus.h), z = L / 2 - 1.25; fov = save.fov + rush;
-      busG.updateMatrixWorld(); camera.position.set(.62, 2.14 + jy * .3 + bus.pitch * -z + bus.y + hum, z); busG.localToWorld(camera.position);
+      const fx = Math.sin(bus.h), fz = Math.cos(bus.h), z = L / 2 - (bus.spec.nose || 0) - 1.25; fov = save.fov + rush;
+      busG.updateMatrixWorld(); camera.position.set(.62, (bus.spec.eye || 2.14) + jy * .3 + bus.pitch * -z + bus.y + hum, z); busG.localToWorld(camera.position);
       camera.rotation.set(-Cabina.PITCH - bus.pitch * .6 + bus.up, bus.h + Math.PI - headLook, -bus.roll * .8 - bus.side, 'YXZ');
     }
     else if (run.cam === 2) { const fx = Math.sin(camH), fz = Math.cos(camH); camera.position.set(bus.x - fx * 9, bus.gy + (bus.spec.tail ? 48 : 40), bus.z - fz * 9); look.set(bus.x + fx * 7, bus.gy, bus.z + fz * 7); }
@@ -1170,7 +1183,7 @@ function moveCam(dt) {
   if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   shake = Math.max(0, shake - dt); sky.position.copy(camera.position); clouds.position.set(camera.position.x, camera.position.y, camera.position.z);
   sun.target.position.set(bus.x, bus.gy, bus.z); sun.position.set(bus.x + mood.dir[0], bus.gy + mood.dir[1], bus.z + mood.dir[2]);
-  if (rain.visible) { const p = rainGeo.attributes.position; for (let i = 0; i < p.count; i += 2) { let y = p.getY(i) - 24 * dt; if (y < 0) y += 20; p.setY(i, y); p.setY(i + 1, y + .7); } p.needsUpdate = true; rain.position.set(camera.position.x, bus.gy, camera.position.z); }
+  if (rain.visible) { const p = rainGeo.attributes.position; for (let i = 0; i < p.count; i += 2) { let y = p.getY(i) - 24 * dt; if (y < 0) y += 20; p.setY(i, y); p.setY(i + 1, y + 1.05); } p.needsUpdate = true; rain.position.set(camera.position.x, bus.gy, camera.position.z); }
 }
 let ratio = Math.min(devicePixelRatio || 1, 2);
 function resize() { layout(); const w = VW, h = VH; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); setView(); if (!$('mapa').hidden) drawBig(); }
@@ -1211,7 +1224,7 @@ function render(dt) {
   tilt.visible = !fp; wheels.forEach(w => w.pivot.visible = !fp);
   renderer.render(scene, camera);
   if (fp) {
-    Cabina.update(dt, { angle: shown, look: headLook, rpm: bus.rpm, gear: bus.gear + 1, hand: input.hand > 0 && !!run.line.free, free: !!run.line.free, pitch: calm ? 0 : bus.pitch, roll: calm ? 0 : bus.roll, y: calm ? 0 : bus.y, kmh: Math.round(Math.abs(bus.v) * 3.6), pax: run.pax, door: run.doorsOpen, blink: run.blink, on: clock % .8 < .4, rev: run.rev, gas: Math.max(input.gas, input.keys.up ? 1 : 0), h: bus.h, sunDir: mood.dir, rain: !!mood.night, clock });
+    Cabina.update(dt, { angle: shown, look: headLook, rpm: bus.rpm, gear: bus.gear + 1, hand: input.hand > 0 && !!run.line.free, free: !!run.line.free, pitch: calm ? 0 : bus.pitch, roll: calm ? 0 : bus.roll, y: calm ? 0 : bus.y, kmh: Math.round(Math.abs(bus.v) * 3.6), pax: run.pax, door: run.doorsOpen, blink: run.blink, on: clock % .8 < .4, rev: run.rev, gas: Math.max(input.gas, input.keys.up ? 1 : 0), h: bus.h, sunDir: mood.dir, rain: mood.lluvia, clock, hora: reloj(), zona: (Paisaje.ZONES[run.zone] || {}).name || 'Última Parada', brk: run.brk || 0, km: run.km || 0, alt: bus.gy + 12, psi: bus.spec.tail ? wrap(bus.tr - bus.h) : 0, lat: bus.v * bus.yaw, bat: clamp(Math.round(100 - run.km * 1.4), 8, 100) });
     renderer.autoClear = false; renderer.clearDepth(); renderer.render(Cabina.scene, Cabina.camera); renderer.autoClear = true;
   }
 }
@@ -1219,5 +1232,5 @@ if (save.stars[0]) save.guide = true;   // quien ya ha completado una línea no 
 showroom(); renderMenu(); resize(); hideFar();
 if (document.fonts) document.fonts.ready.then(() => { if (run.state === 'menu') showroom(); });
 requestAnimationFrame(tick);
-window.juego = { free3d: f => { drawBus(0); f(camera); renderer.render(scene, camera); }, BUSES, tourOf, buildBus, haul, showroom, settle, travel, bigMap, Paisaje, between, run, bus, input, route, cars, step, start, render, toggleDoors, dock, props, recenter, renderMenu, save, gain, info: renderer.info, view: () => ({ headLook, fov: camera.fov }), Calles, Cabina, LINES, FREE, lightState };   // útil para pruebas
+window.juego = { Cielo, tuned, vivirCielo, reloj, free3d: f => { drawBus(0); f(camera); renderer.render(scene, camera); }, BUSES, tourOf, buildBus, haul, showroom, settle, travel, bigMap, Paisaje, between, run, bus, input, route, cars, step, start, render, toggleDoors, dock, props, recenter, renderMenu, save, gain, info: renderer.info, view: () => ({ headLook, fov: camera.fov }), Calles, Cabina, LINES, FREE, lightState };   // útil para pruebas
 }

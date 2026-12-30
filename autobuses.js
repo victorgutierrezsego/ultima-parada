@@ -12,9 +12,12 @@ const crearAutobuses = ({ Merge, BALL, canvasTex }) => {
   const cyl = (m, r, w, x, y, z, col, n = 16) => m.add(new THREE.CylinderGeometry(r, r, w, n).rotateZ(Math.PI / 2), col, x, y, z);
   const disc = (m, r, t, x, y, z, col, n = 16) => m.add(new THREE.CylinderGeometry(r, r, t, n).rotateX(Math.PI / 2), col, x, y, z);
 
-  function wheelGeo(r) {
-    const m = new Merge(); cyl(m, r, .3, 0, 0, 0, '#1a1d1f', 20); cyl(m, r * .64, .31, 0, 0, 0, '#c9cfd2', 16); cyl(m, r * .5, .32, 0, 0, 0, '#8d979b', 16); cyl(m, r * .22, .37, 0, 0, 0, '#dfe3e4', 10);
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; m.add(new THREE.BoxGeometry(.34, .05, .05).translate(0, r * .37, 0).rotateX(a), '#eef1f2'); m.add(new THREE.BoxGeometry(.315, .07, .07).translate(0, r * .56, 0).rotateX(a + .39), '#2b3033'); }
+  /* Llantas: 0 de serie, 1 deportivas, 2 doradas, 3 lenticulares cromadas */
+  function wheelGeo(r, llanta = 0) {
+    const m = new Merge(), [aro, fondo, radio, cubo] = [['#c9cfd2', '#8d979b', '#eef1f2', '#dfe3e4'], ['#23282b', '#0e1113', '#f2f5f6', '#d92b34'], ['#d9a93a', '#5a4215', '#f2cc66', '#ffe9a8'], ['#e6ebed', '#c6ced1', '#ffffff', '#7e898d']][llanta] || [];
+    cyl(m, r, .3, 0, 0, 0, '#1a1d1f', 20); cyl(m, r * (llanta ? .7 : .64), .31, 0, 0, 0, aro, 20); if (llanta !== 3) cyl(m, r * (llanta ? .61 : .5), .32, 0, 0, 0, fondo, 16); cyl(m, r * .22, .37, 0, 0, 0, cubo, 10);
+    if (llanta === 3) { cyl(m, r * .55, .335, 0, 0, 0, radio, 20); cyl(m, r * .42, .345, 0, 0, 0, fondo, 20); }
+    else for (let k = 0, n = llanta === 1 ? 5 : llanta === 2 ? 12 : 8; k < n; k++) { const a = k * 2 * Math.PI / n; m.add(new THREE.BoxGeometry(.34, llanta === 1 ? r * .56 : .05, llanta === 1 ? .11 : llanta ? .03 : .05).translate(0, r * .37, 0).rotateX(a), radio); if (llanta === 2) m.add(new THREE.BoxGeometry(.34, r * .5, .03).translate(0, r * .36, 0).rotateX(a), radio); if (!llanta) m.add(new THREE.BoxGeometry(.315, .07, .07).translate(0, r * .56, 0).rotateX(a + .39), '#2b3033'); }
     return m.mesh(trimMat).geometry;
   }
   /* Un tramo de carrocería. o: { zb, zf, axles, sill, top, rake, wr, front, rear, spec, paint } */
@@ -116,7 +119,7 @@ const crearAutobuses = ({ Merge, BALL, canvasTex }) => {
     const dz = [o.zf - .82, spec.tail ? -.2 : -.4], doorY = sill > 1.5 ? 1.62 : 1.5, dh = Math.min(2.1, top - .5 - .5);
     const box = (P, mat, x, y, z, w, h, d) => { const m = new THREE.Mesh(BOXG, mat); m.position.set(x, y, z); m.scale.set(w, h, d); P.add(m); return m; }, dm = new THREE.MeshLambertMaterial({ color: '#12171a' });
     for (const z of dz) { box(G, dm, -1.255, doorY, z, .03, dh + .04, 1.16); for (const q of [-1, 1]) { const g = new THREE.Group(); g.position.set(-1.29, doorY, z + q * .285); box(g, dm, 0, 0, 0, .04, dh, .55); box(g, mats.paint, -.012, -dh / 2 + .16, 0, .035, .28, .5); const w = box(g, mats.glassy, -.014, .14, 0, .035, dh - .5, .44); w.userData.k = 1; G.add(g); doors.push({ g, z: z + q * .285, q }); } }
-    const wg = wheelGeo(wr), wheel = (P, x, z, front) => { const pivot = new THREE.Group(), spin = new THREE.Mesh(wg, trimMat); pivot.add(spin); pivot.position.set(x, wr, z); P.add(pivot); wheels.push({ pivot, spin, front, r: wr }); };
+    const wg = wheelGeo(wr, spec.llanta), wheel = (P, x, z, front) => { const pivot = new THREE.Group(), spin = new THREE.Mesh(wg, trimMat); pivot.add(spin); pivot.position.set(x, wr, z); P.add(pivot); wheels.push({ pivot, spin, front, r: wr }); };
     let tail = null, rings = [];
     if (spec.tail) {   // segundo cuerpo, con el origen en la articulación, y fuelle
       tail = new THREE.Group(); const t = { ...o, zb: -spec.tail - .25, zf: -.25, axles: [-spec.axle], front: false, rear: true, rake: 0 }; assemble(shell(t), mats, tail); for (const s of [-1, 1]) tail.add(decal(t, s)); board(tail, 1.7, top - .52, t.zb + .06, true);
