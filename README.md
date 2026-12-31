@@ -13,4 +13,4 @@ Usa [three.js](https://threejs.org) (licencia MIT).
 
 ## Modelos
 
-Los autobuses, coches, personas, árboles, mobiliario y fachadas están hechos con Blender por código, en `blender/`. Con `pip install bpy pillow`, cada script regenera sus archivos: `autobuses.py`, `coches.py`, `entorno.py`, `hojas.py` y `fachadas.py 0|1|2|t`.
+Los autobuses, coches, personas, árboles, mobiliario, fachadas, cabinas y manos están hechos con Blender por código, en `blender/`. Con `pip install bpy pillow`, cada script regenera sus archivos: `autobuses.py`, `coches.py`, `entorno.py`, `manos.py`, `cabinas.py`, `hojas.py` y `fachadas.py 0|1|2|t`.

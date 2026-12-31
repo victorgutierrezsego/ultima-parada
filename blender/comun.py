@@ -91,6 +91,10 @@ def restar(bm, *cortes):
     bpy.context.view_layer.update(); b = _aplica(o)
     for q in cs + [o]: bpy.data.objects.remove(q)
     return b
+def fundir(bm, voxel, suave=4, caras=3000):
+    """Funde piezas que se cruzan en una sola piel continua"""
+    o = _obj(bm); m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = voxel; m = o.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = suave
+    b = _aplica(o); bpy.data.objects.remove(o); bmesh.ops.triangulate(b, faces=b.faces); return reducir(b, min(1, caras / len(b.faces)))
 def reducir(bm, ratio):
     o = _obj(bm); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = ratio; b = _aplica(o); bpy.data.objects.remove(o); return b
 
@@ -133,12 +137,13 @@ random.seed(4)
 RAYOS = []
 for k in range(56):
     u = (k + .5) / 56; a = k * 2.399963; r = math.sqrt(u); RAYOS.append(Vector((r * math.cos(a), r * math.sin(a), math.sqrt(1 - u))))
-def exportar(mod, suelo=True, alcance=1.4, fuerza=.8, uv=None, ao=True):
+def exportar(mod, suelo=True, alcance=1.4, fuerza=.8, uv=None, ao=True, sep=.012, extra=()):
     """Triangula, calcula normales y oclusión ambiental por vértice y agrupa por material."""
     V = []; T = []
     for bm, mat, col, occ, sm in mod.parts:
         if not occ: continue
         o = len(V); bm.verts.ensure_lookup_table(); bm.verts.index_update(); V += [v.co.copy() for v in bm.verts]; T += [tuple(o + v.index for v in f.verts) for f in bm.faces]
+    for bm in extra: o = len(V); bm.verts.ensure_lookup_table(); bm.verts.index_update(); V += [v.co.copy() for v in bm.verts]; T += [tuple(o + v.index for v in f.verts) for f in bm.faces]
     if suelo: o = len(V); V += [Vector(p) for p in ((-30, 0, -30), (30, 0, -30), (30, 0, 30), (-30, 0, 30))]; T.append((o, o + 1, o + 2, o + 3))
     bvh = BVHTree.FromPolygons(V, T) if ao and T else None; out = {}
     capa = {}
@@ -157,7 +162,7 @@ def exportar(mod, suelo=True, alcance=1.4, fuerza=.8, uv=None, ao=True):
                 if a is None:
                     a = 1
                     if bvh and occ:
-                        z = n; x = z.orthogonal().normalized(); y = z.cross(x); s = 0; org = p + n * .012
+                        z = n; x = z.orthogonal().normalized(); y = z.cross(x); s = 0; org = p + n * sep
                         for r in RAYOS:
                             h = bvh.ray_cast(org, x * r.x + y * r.y + z * r.z, alcance)
                             if h[0] is not None: s += 1 - (h[3] / alcance) ** .7 * .85
