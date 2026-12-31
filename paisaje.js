@@ -11,7 +11,7 @@ const inIsle = (x, z) => (1 - Math.hypot((x - ISLA.x) / ISLA.rx, (z - ISLA.z) / 
 /* Metros tierra adentro desde la orilla (negativo en la arena y el mar) */
 function shore(x, z) { const l = Math.hypot((x - LAGO.x) / LAGO.rx, (z - LAGO.z) / LAGO.rz); return Math.min(Math.max(coastZ(x) - z, inIsle(x, z)), (l - 1) * 45); }
 
-const crearPaisaje = ({ Merge, scene, vmat, BALL, POLE, clamp, rnd, pick, canvasTex, FARS, frugal }) => {
+const crearPaisaje = ({ Merge, scene, vmat, BALL, POLE, suelo, planta, clamp, rnd, pick, canvasTex, FARS, frugal }) => {
   const { dirs, edges, pose, near, edge, land, height, between, pads } = Calles;
   const ZONES = {
     centro: { name: 'Centro', at: [300, 300] }, colinas: { name: 'Colinas del Mirador', at: [345, -430] }, financiero: { name: 'Distrito Financiero', at: [1030, 215] }, puerto: { name: 'Puerto', at: [1040, 700] },
@@ -47,7 +47,7 @@ const crearPaisaje = ({ Merge, scene, vmat, BALL, POLE, clamp, rnd, pick, canvas
       }
       if (wet === (N + 1) ** 2) continue;
       const g = new THREE.BufferGeometry(), F = (q, k) => new THREE.Float32BufferAttribute(q, k); g.setAttribute('position', F(P, 3)); g.setAttribute('normal', F(M, 3)); g.setAttribute('color', F(K, 3)); g.setIndex(I);
-      frugal(g); const m = new THREE.Mesh(g, vmat); m.receiveShadow = true; scene.add(m);
+      frugal(g); const m = new THREE.Mesh(g, suelo); m.receiveShadow = true; scene.add(m);
     }
     const lago = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale(LAGO.rx * .985, 1, LAGO.rz * .985), new THREE.MeshPhongMaterial({ color: '#3f9db5', shininess: 90, specular: '#88aabb' })); lago.position.set(LAGO.x, -.35, LAGO.z); scene.add(lago);
   }
@@ -169,26 +169,14 @@ const crearPaisaje = ({ Merge, scene, vmat, BALL, POLE, clamp, rnd, pick, canvas
   }
   /* Vegetación repetida: una sola malla por especie y cuadrante */
   function flora({ about, parks }) {
-    const make = f => { const m = new Merge(); f(m); return m.mesh(vmat).geometry; }, ICO = new THREE.IcosahedronGeometry(1, 0), P5 = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true);
-    const KINDS = {
-      pino: make(m => { m.add(P5, '#6b4d38', 0, 1, 0, 0, .22, 2.4, .22); [[1.9, 3.4, 3], [1.5, 3, 4.8], [1, 2.6, 6.6]].forEach(([r, h, y], k) => m.add(new THREE.ConeGeometry(r, h, 6, 1, true), ['#3c6b45', '#467a4c', '#528a54'][k], 0, y, 0, k)); }),
-      arbol: make(m => { m.add(P5, '#6b4d38', 0, 1.4, 0, 0, .2, 3, .2); m.add(ICO, '#5d9549', 0, 4, 0, .4, 2, 2.1, 2); m.add(ICO, '#74a84c', 1, 3.3, .6, 1, 1.3); }),
-      cactus: make(m => { m.add(new THREE.CylinderGeometry(.34, .38, 4.2, 7), '#5f8f4e', 0, 2, 0); for (const [x, y] of [[-.9, 2], [.9, 2.6]]) { m.box(x / 2, y, 0, .9, .36, .36, '#5f8f4e'); m.add(new THREE.CylinderGeometry(.22, .24, 1.6, 6), '#6b9c57', x, y + .7, 0); } }),
-      mata: make(m => { m.add(ICO, '#9aa35c', 0, .4, 0, 0, 1, .7, 1); m.add(ICO, '#a89a56', .8, .3, .3, 1, .6, .5, .6); }),
-      roca: make(m => { m.add(ICO, '#a48a6c', 0, .5, 0, 0, 1.5, 1.1, 1.2); m.add(ICO, '#947b60', 1.3, .3, .5, 1, .8, .7, .8); }),
-      palmera: make(m => { m.add(P5, '#94755a', 0, 3.6, 0, 0, .2, 7.2, .2); for (let k = 0; k < 7; k++) m.add(new THREE.ConeGeometry(.42, 3.4, 4).translate(0, 1.7, 0).rotateX(1.85), k % 2 ? '#4c8b46' : '#639c45', 0, 7.1, 0, k * .9); }),
-    };
-    const S = 160, bags = new Map(), put = (kind, x, z, s) => { const k = kind + Math.floor(x / S) + ',' + Math.floor(z / S); if (!bags.has(k)) bags.set(k, { kind, l: [] }); bags.get(k).l.push([x, z, s]); };
     for (let k = 0; k < 15000; k++) {
       const x = -1100 + rnd() * 2560, z = -1000 + rnd() * 2330; if (x > -115 && x < 795 && z > -20 && z < 640 || x > 770 && z > 40) { if (!(z > 860)) continue; }
       const sh = shore(x, z); if (sh < 4) continue; const q = edge(x, z), over = q ? q.over : 99, inner = q && q.over < 0; if (Math.abs(over) < 1.6 || inner && (q.e.wall < 40 || near(x, z).d < 11)) continue; if (over > 60 && rnd() < .6) continue;
       if (parks.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2]) || about(x, z).some(o => Math.hypot(o.x - x, o.z - z) < 13)) continue;
       const west = x < -100 && z > -260, r = rnd(), y = height(x, z); if (y > 80) continue;
       const kind = z > 860 ? 'palmera' : west ? inner ? 'mata' : r < .3 ? 'cactus' : r < .72 ? 'mata' : 'roca' : x > 640 || z < -560 || x < -80 ? r < .9 ? 'pino' : 'roca' : r < .45 ? 'arbol' : r < .8 ? 'pino' : 'mata';
-      if (west && rnd() < .45 || inner && rnd() < .5) continue; put(kind, x, z, (.8 + rnd() * .7) * (inner ? .5 : 1));
+      if (west && rnd() < .45 || inner && rnd() < .5) continue; const s = (.8 + rnd() * .7) * (inner ? .5 : 1); planta.put(kind === 'arbol' && (x * 7 | 0) % 2 ? 'arbol2' : kind, x, y - .1, z, x * 7, s);
     }
-    const Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), M = new THREE.Matrix4();
-    for (const { kind, l } of bags.values()) { const m = new THREE.InstancedMesh(KINDS[kind], vmat, l.length); let cx = 0, cz = 0; l.forEach(([x, z, s], i) => { cx += x / l.length; cz += z / l.length; m.setMatrixAt(i, M.compose(V.set(x, height(x, z) - .2, z), Q.setFromAxisAngle(U, x * 7), W.set(s, s, s))); }); m.castShadow = kind !== 'mata'; m.receiveShadow = false; m.computeBoundingSphere(); scene.add(m); FARS.push([m, cx, cz, kind === 'mata' ? 230 : 430]); }
   }
   /* Techo a dos aguas y a cuatro, de tamaño unidad y centrados */
   const tent = () => { const s = new THREE.Shape(); s.moveTo(-.5, -.5); s.lineTo(.5, -.5); s.lineTo(0, .5); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5).rotateY(Math.PI / 2); };
